@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Eagles · DSP</title>
+<meta name="claude:search" content="An interactive study site for a Digital Signal Processing course styled like an oscilloscope: dark instrument screen, glowing waveforms and a side panel of channel buttons. Students read lessons in Arabic with English terms and rendered formulas, play with a live sampling scope, transform and draw stem plots by hand, watch convolution and FFT butterflies, work through every lecture example step by step, solve randomly generated problems step by step, and take a timed 10-mark mock quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:dark;--bg:#0c1316;--pan:#111d21;--scr:#08181b;--grid:#15302f;--line:#21383d;--ink:#e3eef0;--mut:#93abaf;
+--c1:#5fd4de;--c2:#f49ac1;--c3:#b6e388;--c4:#b9a6ff;--ok:#7ee0a1;--bad:#ff8f80;--okb:#0f2a1d;--badb:#2e1614}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.8 Cairo,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--c1)}
+h1,h2,h3{line-height:1.25;margin:0 0 .5em}
+h1{font-size:clamp(30px,4.6vw,46px);font-weight:800}
+h2{font-size:clamp(24px,3.6vw,32px)}
+h3{font-size:21px;margin-top:1.8em;color:var(--c1)}
+.en{direction:ltr;unicode-bidi:isolate}
+p.en,div.en{text-align:left}
+b.t{direction:ltr;unicode-bidi:isolate;color:var(--c2);font-weight:700}
+.mono{font-family:"JetBrains Mono",monospace;direction:ltr;unicode-bidi:isolate}
+.scroll{overflow-x:auto}
+svg{direction:ltr}
+.muted{color:var(--mut)}
+
+/* shell */
+#shell{display:grid;grid-template-columns:100px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);background:#0a1012;position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
+.brand img{height:38px}
+.brand b{font-size:22px;letter-spacing:.04em}
+.brand span{color:var(--mut);font-size:14px}
+#prog{margin-inline-start:auto;display:flex;gap:16px;font-size:14px;color:var(--mut)}
+#prog b{color:var(--c3);font-family:"JetBrains Mono",monospace}
+#rail{grid-column:1;border-inline-end:1px solid var(--line);background:#0a1012;padding:14px 8px;display:flex;flex-direction:column;gap:6px;position:sticky;top:59px;height:calc(100vh - 59px)}
+.ch{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;color:var(--mut);text-decoration:none;border-radius:14px;font-size:13px;font-weight:600;text-align:center;line-height:1.3;border:1px solid transparent}
+.ch svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ch i{width:7px;height:7px;border-radius:50%;background:#2a3c40}
+.ch:hover{color:var(--ink);background:#111d21}
+.ch.on{color:var(--ink);background:#13262b;border-color:#24464c}
+.ch.on i{background:var(--c1);box-shadow:0 0 8px var(--c1)}
+main{grid-column:2;padding:22px clamp(14px,3vw,36px) 60px}
+.wrap{max-width:1180px;margin:auto}
+.narrow{max-width:880px;margin:auto}
+@media(max-width:820px){
+ #shell{grid-template-columns:minmax(0,1fr)}
+ main{grid-column:1;padding-bottom:96px}
+ #rail{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;overflow-x:auto;z-index:40;padding:6px;border-top:1px solid var(--line);border-inline-end:0;scrollbar-width:none}
+ .ch{flex:1 0 64px;padding:6px 2px}
+ #prog{display:none}
+ .brand span{display:none}
+}
+
+/* screen panels */
+.scr{background:var(--scr);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;border:1px solid #1f3a3f;border-radius:18px;box-shadow:inset 0 0 50px rgba(0,0,0,.55)}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.btn{appearance:none;border:0;cursor:pointer;font:700 15.5px Cairo,sans-serif;padding:9px 18px;border-radius:12px;min-height:44px;background:var(--c1);color:#06282c;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px #34555b}
+.btn.pink{background:var(--c2);color:#3a0d20}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{appearance:none;border:1.5px solid var(--line);background:#0e191c;color:var(--ink);font:600 15px Cairo,sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer;min-height:42px}
+.chip.on{background:var(--c1);color:#06282c;border-color:var(--c1)}
+input.in{font:16px "JetBrains Mono",monospace;padding:9px 12px;border-radius:10px;border:1.5px solid #2d4a50;background:#071214;color:var(--ink);direction:ltr;text-align:left;width:190px;max-width:100%}
+input.in.ok{border-color:var(--ok)}input.in.bad{border-color:var(--bad)}
+input[type=range]{accent-color:var(--c1);width:100%}
+label.knob{display:block;font-size:14px;color:var(--mut)}
+label.knob input[type=range]{display:block;margin-top:4px}
+label.knob b{color:var(--ink);font-family:"JetBrains Mono",monospace;direction:ltr;unicode-bidi:isolate}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-size:15.5px}
+.fb.ok{background:var(--okb);border-inline-start:4px solid var(--ok)}
+.fb.bad{background:var(--badb);border-inline-start:4px solid var(--bad)}
+.fb.neu{background:#0e1a1d;border:1px solid var(--line)}
+.fb:empty{display:none}
+
+/* lesson */
+.lhead{padding:8px 0 18px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.lhead .n{color:var(--c2);font-weight:700}
+.lhead .en{color:var(--mut);font-size:18px}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
+.toc a{flex:none;font-size:14px;padding:5px 12px;border-radius:999px;background:#0e191c;color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+.def,.tip,.warn,.mem{border-radius:12px;padding:12px 16px;margin:14px 0;border:1px solid var(--line);border-inline-start:4px solid var(--c1);background:#0f1b1f}
+.def>b:first-child,.tip>b:first-child,.warn>b:first-child,.mem>b:first-child{display:block;margin-bottom:2px}
+.tip{border-inline-start-color:var(--c3)}
+.warn{border-inline-start-color:#ffcf70;background:#1d1a10}
+.mem{border-inline-start-color:var(--c4);background:#161428}
+.eq{margin:12px 0;padding:12px;background:#071315;border:1px solid #1c3338;border-radius:12px;overflow-x:auto;text-align:center;direction:ltr}
+.katex{font-size:1.08em;direction:ltr;unicode-bidi:isolate}
+.eq .katex-display{margin:0}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+th{color:var(--c1);font-weight:700;background:#0e1a1d}
+.ltr{direction:ltr}.ltr th,.ltr td{text-align:left}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;direction:ltr;margin:12px 0}
+.flow span{background:#10262a;border:1px solid #2a4a50;color:var(--ink);padding:6px 12px;border-radius:9px;font-weight:600;font-size:14.5px}
+.flow em{font-style:normal;color:var(--c1)}
+details{background:#0e1a1d;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;min-height:30px}
+.lend{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0;padding:18px;border-radius:16px;background:#10262a;align-items:center}
+.lend p{margin:0;flex:1 1 220px}
+.w{margin:16px 0}
+.plot{width:100%;direction:ltr;touch-action:pan-y}
+.plot.edit{touch-action:none;cursor:crosshair}
+.plot svg{display:block}
+.cap{font-size:14px;color:var(--mut);text-align:center;margin-top:2px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.hero h1 span{color:var(--c1)}
+.scope{padding:12px}
+.scope .rd{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);padding:4px 6px 0;direction:ltr;justify-content:flex-start}
+.scope .rd b{color:var(--ink);font-family:"JetBrains Mono",monospace}
+.knobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin-top:10px}
+.status{margin-top:10px;padding:8px 12px;border-radius:10px;font-weight:700;font-size:15px}
+.status.ok{background:var(--okb);color:var(--ok)}.status.bad{background:var(--badb);color:var(--bad)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:6px}
+.leg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+.card{display:flex;flex-direction:column;gap:4px;background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--ink);text-decoration:none}
+.card:hover{border-color:var(--c1)}
+.card .n{font-size:13px;color:var(--c2);font-weight:700}
+.card h3{margin:0;font-size:19px;color:var(--ink)}
+.card .en{font-size:14px;color:var(--mut)}
+.card .tag{margin-top:auto;font-size:13px;color:var(--mut)}
+.card .tag.d{color:var(--ok)}
+
+/* steps */
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:14px 16px 14px 16px;padding-inline-start:54px;border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#0e1a1d}
+ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:14px;top:14px;width:28px;height:28px;border-radius:50%;background:#173439;color:var(--c1);display:grid;place-items:center;font-weight:800;font-family:"JetBrains Mono",monospace}
+ol.steps li.done::before{background:var(--ok);color:#06281a;content:"✓"}
+.prob{font-size:17px}
+.yn{display:flex;gap:8px}
+
+/* quiz */
+.q{font-size:17.5px;font-weight:700;direction:ltr;text-align:left;margin:4px 0 12px;line-height:1.6}
+.opts{display:grid;gap:8px}
+.opt{appearance:none;text-align:left;direction:ltr;border:1.5px solid var(--line);background:#0b1719;color:var(--ink);font:600 16px Cairo,sans-serif;padding:10px 14px;border-radius:12px;cursor:pointer;min-height:48px}
+.opt:hover:not([disabled]){border-color:var(--c1)}
+.opt.ok{border-color:var(--ok);background:var(--okb)}.opt.bad{border-color:var(--bad);background:var(--badb)}
+.opt.sel{border-color:var(--c2)}
+.qtop{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:14px}
+.timer{position:sticky;top:59px;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.timer b{font-size:26px;font-family:"JetBrains Mono",monospace;color:var(--c3)}
+.timer b.low{color:var(--bad)}
+.marks{font-family:"JetBrains Mono",monospace;color:var(--c2);font-size:14px}
+.big{font-size:60px;font-weight:800;line-height:1;font-family:"JetBrains Mono",monospace;color:var(--c3)}
+.grid-tl{border-collapse:separate;border-spacing:4px;width:auto;margin:10px auto;direction:ltr}
+.grid-tl td,.grid-tl th{border:0;text-align:center;min-width:44px;padding:8px;border-radius:8px;font-family:"JetBrains Mono",monospace}
+footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;color:var(--mut);font-size:14px}
+footer img{height:54px}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+.seg{display:flex;gap:4px;background:#0e191c;border:1px solid var(--line);border-radius:14px;padding:4px;margin:8px 0 18px;overflow-x:auto;scrollbar-width:none}
+.seg a{flex:1 0 auto;text-align:center;padding:9px 14px;border-radius:10px;color:var(--mut);text-decoration:none;font-weight:700;white-space:nowrap}
+.seg a:hover{color:var(--ink)}.seg a.on{background:var(--c1);color:#06282c}
+.seg small{font-family:"JetBrains Mono",monospace;opacity:.75}
+.hello{display:flex;gap:16px;align-items:center;margin-bottom:14px}.hello img{height:70px}.hello h1{margin:0}.hello h1 span{color:var(--c1);font-size:.6em}
+.howto{margin:0;padding-inline-start:22px}.howto li{margin:4px 0}
+.lrows{display:grid;gap:8px}
+.lrow{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--pan);border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none}
+.lrow:hover{border-color:var(--c1)}
+.lrow .num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#13262b;color:var(--c1);font-family:"JetBrains Mono",monospace;flex:none}
+.lrow.done .num{background:var(--ok);color:#06281a}
+.lrow h3{margin:0;font-size:18px;color:var(--ink)}.lrow .en{font-size:13.5px;color:var(--mut)}
+.lrow .st{margin-inline-start:auto;color:#ff6b62;font-size:15px}
+.ytrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px}
+.yt{display:inline-flex;align-items:center;gap:8px;background:#e5483f;color:#fff;font-weight:700;padding:9px 18px;border-radius:12px;text-decoration:none;min-height:44px}
+.yt:hover{background:#f05a51}.yt.off{background:#1a272a;color:var(--mut);font-weight:600}
+.law,.exc{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0;overflow-x:auto;position:relative}
+.eq,.fb,.lend,.pan{position:relative}
+@media(max-width:600px){.law,.exc{padding:14px}ol.xsteps li{padding-inline-start:46px}}
+.lh{display:flex;gap:12px;align-items:center}.lh b{font-size:19px}
+.lh .k{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#13262b;color:var(--c1);font-family:"JetBrains Mono",monospace;flex:none}
+.lsym{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px;margin:8px 0}
+.lsym>span{background:#0e1a1d;border:1px solid var(--line);border-radius:8px;padding:2px 10px}
+.luse{margin:10px 0 4px}.lhow ol{margin:4px 0;padding-inline-start:22px}.lhow li{margin:3px 0}
+.exh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.badge{background:var(--c2);color:#3a0d20;font-weight:800;border-radius:999px;padding:2px 12px}
+.exc h3{margin:.5em 0 .3em;color:var(--ink);font-size:20px}
+.xq{font-size:17px;margin-bottom:6px}.tryit{color:var(--mut);font-size:14.5px;margin:8px 0}
+ol.xsteps{list-style:none;padding:0;margin:10px 0;counter-reset:s}
+ol.xsteps li{counter-increment:s;position:relative;padding:12px 14px;padding-inline-start:52px;border-inline-start:3px solid var(--c1);background:#0e1a1d;border-radius:12px;margin:8px 0;animation:fin .35s}
+ol.xsteps li::before{content:counter(s);position:absolute;inset-inline-start:12px;top:12px;width:28px;height:28px;border-radius:50%;background:#173439;color:var(--c1);display:grid;place-items:center;font-weight:800;font-family:"JetBrains Mono",monospace}
+ol.xsteps li>b{color:var(--c1);display:block;margin-bottom:2px}
+.xans{background:var(--okb);border:1px solid #2b6b47;border-radius:12px;padding:12px 16px;margin:10px 0;animation:fin .35s}.xans>b{color:var(--ok);display:block}
+.sumlist{margin:6px 0 0;padding-inline-start:22px}.sumlist li{margin:6px 0}
+.pager{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:26px 0 0}
+[hidden]{display:none!important}
+footer.collab{flex-wrap:wrap}
+footer .logos{display:flex;align-items:center;gap:10px}footer .logos img{height:54px}footer .logos img.dl{border-radius:12px}
+footer .x{font-size:22px;color:var(--c1);font-weight:700}footer b{color:var(--ink)}
+.cc{display:flex;gap:16px;align-items:center;margin-top:22px;border-color:#2a4f63;background:linear-gradient(135deg,#0f1f2a,#101b1f)}.cc img{width:96px;height:96px;border-radius:16px;flex:none}
+@media(max-width:600px){.cc{flex-direction:column;text-align:center}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13.5px}.knobs{grid-template-columns:minmax(0,1fr)}input.in{width:150px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="shell">
+<header class="top"><a class="brand" href="#home"><img src="eagle-white.png" alt="Team Eagles"><b class="en">DSP</b><span>Team Eagles · Digital Signal Processing</span></a><div id="prog"></div></header>
+<nav id="rail" aria-label="الأقسام"></nav>
+<main id="app"><p>جاري التحميل…</p></main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const R=String.raw;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function tx(t,d){if(!window.katex)return `<code class="en">${esc(t)}</code>`;try{return katex.renderToString(t,{displayMode:!!d,throwOnError:false})}catch(e){return esc(t)}}
+const md=s=>String(s).replace(/\$\$([\s\S]+?)\$\$/g,(m,t)=>`<div class="eq">${tx(t,1)}</div>`).replace(/\$([^$\n]+?)\$/g,(m,t)=>tx(t,0));
+
+/* ---------- state ---------- */
+const KEY='eagles-dsp-v1';
+let S={done:{},wrong:{},best:null,solved:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};prog()};
+const C={c1:'#5fd4de',c2:'#f49ac1',c3:'#b6e388',c4:'#b9a6ff',mut:'#5f7a7f'};
+
+/* ---------- complex helpers ---------- */
+const cx=(re,im=0)=>({re,im});
+const cadd=(a,b)=>cx(a.re+b.re,a.im+b.im),csub=(a,b)=>cx(a.re-b.re,a.im-b.im),cmul=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const r3=v=>{const x=Math.round(v*1000)/1000;return Object.is(x,-0)?0:x};
+function fc(z){const a=r3(z.re),b=r3(z.im);if(b===0)return String(a);const bs=Math.abs(b)===1?'':String(Math.abs(b));if(a===0)return (b<0?'-':'')+bs+'j';return `${a} ${b<0?'-':'+'} ${bs}j`}
+function pnum(s){s=String(s).trim().replace(/\s/g,'').replace(/−/g,'-').replace(/pi/gi,'π');if(!s)return NaN;
+ const m=s.match(/^([+-]?)(\d*\.?\d*)(π?)(?:\/(\d*\.?\d*)(π?))?$/);if(!m)return NaN;
+ let n=m[2]===''?(m[3]?1:NaN):parseFloat(m[2]);if(m[3])n*=Math.PI;if(m[1]==='-')n=-n;
+ if(m[4]!==undefined){let d=m[4]===''?(m[5]?1:NaN):parseFloat(m[4]);if(m[5])d*=Math.PI;n/=d}return n}
+function pcx(s){s=String(s).replace(/\s/g,'').replace(/−/g,'-').replace(/i/g,'j').replace(/\*/g,'');if(!s)return null;
+ if(!s.includes('j')){const v=pnum(s);return isNaN(v)?null:cx(v,0)}
+ const terms=s.match(/[+-]?[^+-]+/g);if(!terms)return null;let re=0,im=0;
+ for(let t of terms){if(t.includes('j')){let c=t.replace('j','');if(c===''||c==='+')c='1';if(c==='-')c='-1';const v=pnum(c);if(isNaN(v))return null;im+=v}else{const v=pnum(t);if(isNaN(v))return null;re+=v}}
+ return cx(re,im)}
+const near=(a,b,t=0.011)=>Math.abs(a-b)<=t;
+const cnear=(a,b)=>a&&near(a.re,b.re)&&near(a.im,b.im);
+const plist=s=>String(s).split(/[,،\s]+/).filter(Boolean).map(pnum);
+
+/* ---------- stem plot ---------- */
+const RO=new ResizeObserver(es=>es.forEach(e=>{if(e.target._w!==e.target.clientWidth)drawPlot(e.target)}));
+function plot(el,o){el._o=o;el.classList.add('plot');if(o.edit)el.classList.add('edit');RO.observe(el);drawPlot(el);if(o.edit&&!el._b)bindEdit(el)}
+function geo(el){const o=el._o,w=Math.max(280,el.clientWidth||600),h=o.h||210,pl=34,pr=14,pt=16,pb=28;
+ return {o,w,h,pl,pr,pt,pb,X:n=>pl+(n-o.nmin)/(o.nmax-o.nmin)*(w-pl-pr),Y:v=>pt+(o.ymax-v)/(o.ymax-o.ymin)*(h-pt-pb)}}
+function drawPlot(el){if(!el._o)return;const g=geo(el),{o,w,h,X,Y}=g;el._w=el.clientWidth;
+ const ppu=(w-g.pl-g.pr)/(o.nmax-o.nmin),ns=ppu<20?2:1,span=o.ymax-o.ymin,ys=span>14?Math.ceil(span/7):span>7?2:1;
+ let s=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(o.yl||'plot')}">`;
+ for(let n=Math.ceil(o.nmin);n<=o.nmax;n++)s+=`<line x1="${X(n)}" x2="${X(n)}" y1="${g.pt}" y2="${h-g.pb}" stroke="#14292c"/>`;
+ for(let v=Math.ceil(o.ymin/ys)*ys;v<=o.ymax;v+=ys){s+=`<line x1="${g.pl}" x2="${w-g.pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#14292c"/>`;if(v)s+=`<text x="${g.pl-6}" y="${Y(v)+4}" fill="#6f8a8e" font-size="12" text-anchor="end" font-family="JetBrains Mono">${v}</text>`}
+ const y0=Y(0);s+=`<line x1="${g.pl}" x2="${w-g.pr}" y1="${y0}" y2="${y0}" stroke="#4f6f74" stroke-width="1.4"/>`;
+ if(o.nmin<=0&&o.nmax>=0)s+=`<line x1="${X(0)}" x2="${X(0)}" y1="${g.pt}" y2="${h-g.pb}" stroke="#4f6f74" stroke-width="1.4"/>`;
+ for(let n=Math.ceil(o.nmin);n<=o.nmax;n++)if(n%ns===0)s+=`<text x="${X(n)}" y="${h-8}" fill="#8fa9ad" font-size="12.5" text-anchor="middle" font-family="JetBrains Mono">${n}</text>`;
+ s+=`<text x="${w-g.pr}" y="${y0-6}" fill="#8fa9ad" font-size="13" text-anchor="end" font-style="italic">${o.xl||'n'}</text>`;
+ if(o.yl)s+=`<text x="${g.pl+6}" y="${g.pt+2}" fill="${(o.sigs[0]||{}).c||C.c1}" font-size="13.5" font-weight="700" dominant-baseline="hanging">${esc(o.yl)}</text>`;
+ for(const sg of o.sigs){
+  if(sg.cf){let p='',pen=false,fa='',f0=null,f1=null;const N=400;for(let i=0;i<=N;i++){const t=o.nmin+(o.nmax-o.nmin)*i/N;let v=sg.cf(t);if(v===undefined||isNaN(v)){pen=false;continue}v=Math.max(o.ymin-1,Math.min(o.ymax+1,v));const xx=X(t).toFixed(1),yv=Y(v).toFixed(1);p+=(pen?'L':'M')+xx+' '+yv;pen=true;if(sg.fill){if(f0===null)f0=xx;f1=xx;fa+='L'+xx+' '+yv}}
+   if(sg.fill&&f0!==null)s+=`<path d="M${f0} ${y0}${fa}L${f1} ${y0}Z" fill="${sg.c}" opacity=".22"/>`;
+   if(p)s+=`<path d="${p}" fill="none" stroke="${sg.c}" stroke-width="${sg.wd||2.4}" ${sg.dash?'stroke-dasharray="6 5"':''} ${sg.glow?'filter="url(#gl)"':''} opacity="${sg.op||1}"/>`;continue}
+  if(sg.pts){for(const [n,v,op] of sg.pts){if(!v)continue;const x=X(n)+(sg.dx||0),yy=Y(Math.max(o.ymin,Math.min(o.ymax,v))),oo=op==null?(sg.op||1):op;
+   s+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${yy}" stroke="${sg.c}" stroke-width="2.6" opacity="${oo}"/><circle cx="${x}" cy="${yy}" r="5" fill="${sg.c}" opacity="${oo}"/>`;
+   if(sg.lab)s+=`<text x="${x}" y="${v>0?yy-9:yy+18}" fill="${sg.c}" font-size="12.5" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" opacity="${oo}">${r3(v)}</text>`}continue}
+  if(sg.imp){for(const t of sg.imp)s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${y0}" y2="${Y(o.ymax*0.8)}" stroke="${sg.c}" stroke-width="2.4"/><path d="M${X(t)-6} ${Y(o.ymax*0.8)+9}L${X(t)} ${Y(o.ymax*0.8)}L${X(t)+6} ${Y(o.ymax*0.8)+9}" fill="none" stroke="${sg.c}" stroke-width="2.4"/>`;continue}
+  for(let n=Math.ceil(o.nmin);n<=o.nmax;n++){const v=sg.f(n);if(v===undefined||v===null||isNaN(v))continue;const off=(sg.dx||0);const x=X(n)+off,yy=Y(Math.max(o.ymin,Math.min(o.ymax,v)));
+   if(v===0){if(!sg.hz)s+=`<circle cx="${x}" cy="${y0}" r="2.6" fill="${sg.c}" opacity="${sg.op||1}"/>`;continue}
+   s+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${yy}" stroke="${sg.c}" stroke-width="${sg.wd||2.6}" opacity="${sg.op||1}"/><circle cx="${x}" cy="${yy}" r="${sg.r||5}" fill="${sg.hollow?'#08181b':sg.c}" stroke="${sg.c}" stroke-width="2" opacity="${sg.op||1}"/>`;
+   if(sg.lab)s+=`<text x="${x}" y="${v>0?yy-9:yy+18}" fill="${sg.c}" font-size="12.5" text-anchor="middle" font-family="JetBrains Mono" font-weight="700">${r3(v)}</text>`}}
+ if(o.mark)for(const m of o.mark)s+=`<rect x="${X(m.n)-ppu/2+2}" y="${g.pt}" width="${Math.max(6,ppu-4)}" height="${h-g.pt-g.pb}" fill="${m.c}" opacity=".16" rx="4"/>`;
+ s+=`<defs><filter id="gl" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>`;
+ el.innerHTML=s}
+function bindEdit(el){el._b=1;let down=false;
+ const set=e=>{const g=geo(el),{o}=g,r=el.getBoundingClientRect();const px=(e.clientX-r.left)*(g.w/r.width),py=(e.clientY-r.top)*(g.h/r.height);
+  const n=Math.round(o.nmin+(px-g.pl)/(g.w-g.pl-g.pr)*(o.nmax-o.nmin));let v=Math.round(o.ymax-(py-g.pt)/(g.h-g.pt-g.pb)*(o.ymax-o.ymin));
+  v=Math.max(o.ymin,Math.min(o.ymax,v));if(n<o.nmin||n>o.nmax)return;if(o.edit[n]===v)return;if(v===0)delete o.edit[n];else o.edit[n]=v;drawPlot(el);o.onEdit&&o.onEdit()};
+ el.addEventListener('pointerdown',e=>{if(!el._o.edit||el._o.lock)return;down=true;try{el.setPointerCapture(e.pointerId)}catch(_){}set(e);e.preventDefault()});
+ el.addEventListener('pointermove',e=>{if(down)set(e)});
+ const up=()=>down=false;el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+const seq=(o,s)=>n=>{const i=n-s;return i>=0&&i<o.length?o[i]:0};
+
+/* ---------- signal ops ---------- */
+const OPS={
+ d:{tex:k=>`x[n-${k}]`,f:(x,k)=>n=>x(n-k),rule:k=>`تأخير (Delay): كل عينة تنزاح **لليمين** بمقدار ${k}.`},
+ a:{tex:k=>`x[n+${k}]`,f:(x,k)=>n=>x(n+k),rule:k=>`تقديم (Advance): كل عينة تنزاح **لليسار** بمقدار ${k}.`},
+ r:{tex:()=>`x[-n]`,f:x=>n=>x(-n),rule:()=>`انعكاس (Time reversal): نقلب الإشارة حول $n=0$، والعينة اللي بـ $n$ تروح لـ $-n$.`},
+ rs:{tex:k=>`x[-n+${k}]`,f:(x,k)=>n=>x(-n+k),rule:k=>`أول شي نقلب $x[-n]$، وبعدين نزيح **لليمين** ${k}، لأن $x[-n+${k}]=x[-(n-${k})]$.`},
+ dn:{tex:()=>`x[2n]`,f:x=>n=>x(2*n),rule:()=>`Down-sampling: ناخذ العينات الزوجية بس ($y[n]=x[2n]$)، والإشارة تنضغط للنص.`},
+ up:{tex:()=>`x[n/2]`,f:x=>n=>n%2===0?x(n/2):0,rule:()=>`Up-sampling: كل عينة تروح لضعف مكانها، والمواقع الفردية تصير صفر.`},
+ sc:{tex:k=>`${k}\\,x[n]`,f:(x,k)=>n=>k*x(n),rule:k=>`Amplitude scaling: نضرب كل قيمة بـ ${k}، والمكان ما يتغير.`}
+};
+const mdb=s=>md(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+function argTex(op,k,n){return {d:`${n}-${k}=${n-k}`,a:`${n}+${k}=${n+k}`,r:`-(${n})=${-n}`,rs:`-(${n})+${k}=${-n+k}`,dn:`2(${n})=${2*n}`,up:n%2===0?`${n}/2=${n/2}`:`${n}/2`,sc:`${n}`}[op]}
+
+/* ---------- lessons ---------- */
+const PLAYLIST='https://youtube.com/playlist?list=PLJyQ9BbklKeA';
+const L=[
+/* ================= L1 ================= */
+{n:'محاضرة 1',t:'Introduction & Classification of Signals',ar:'مقدمة وتصنيف الإشارات',yt:'https://youtu.be/RqEtLIMl3MQ',
+idea:R`
+<h3>1. ثلاث تعريفات لازم تحفظها</h3>
+<div class="def"><b>Signal (الإشارة)</b><p class="en">A piece of information (natural or synthetic) explained as a function of time (and perhaps other variables like x, y). The information can be represented by variations in the signal amplitude, phase, or frequency.</p>يعني معلومة نكتبها كدالة بالزمن، والمعلومة تنحمل بتغيّر <b>السعة</b> أو <b>الطور</b> أو <b>التردد</b>.</div>
+<div class="def"><b>System (النظام)</b><p class="en">A physical or mathematical (hardware or software) entity that performs operations on signals to extract or modify information.</p>شي (جهاز أو برنامج) يشتغل على الإشارة حتى يطلع منها معلومة أو يغيّرها. مثال: <b class="t">lowpass filter</b> يشيل الترددات العالية.</div>
+<div class="def"><b>Digital Signal Processing (DSP)</b><p class="en">The use of digital processing by computers or specialized digital signal processors to perform signal processing operations. The signals are a sequence of numbers that represent samples of a continuous variable.</p>معالجة الإشارة بالكمبيوتر، والإشارة تصير سلسلة أرقام (عينات).</div>
+<h3>2. مخطط المعالجة الرقمية</h3>
+<div class="flow"><span>Analog input</span><em>→</em><span>Analog filter</span><em>→</em><span>ADC</span><em>→</em><span>DS processor</span><em>→</em><span>DAC</span><em>→</em><span>Reconstruction filter</span><em>→</em><span>Analog output</span></div>
+<table><thead><tr><th>البلوك</th><th>شغلته</th></tr></thead><tbody>
+<tr><td class="en"><b>Analog input</b></td><td>إشارة مستمرة بالزمن والسعة (تيار، فولتية، ضغط...)</td></tr>
+<tr><td class="en"><b>Analog filter</b></td><td>يحدد تردد الإشارة قبل أخذ العينات حتى <b>يقلل الـ aliasing distortion</b></td></tr>
+<tr><td class="en"><b>ADC</b></td><td>ياخذ عينات (sampling) ويحوّل الإشارة لـ <b>digital</b></td></tr>
+<tr><td class="en"><b>DS processor</b></td><td>يعالج الأرقام (lowpass و highpass و bandpass filtering...)</td></tr>
+<tr><td class="en"><b>DAC</b></td><td>يرجّعها analog، وناتجه <b>مستمر بالزمن ومتقطع بالسعة</b></td></tr>
+<tr><td class="en"><b>Reconstruction filter</b></td><td>ينعّم الإشارة ويرجّعها تماثلية ناعمة</td></tr></tbody></table>
+<p><b>التطبيقات:</b> Audio، Communications، Image &amp; Video، Medical (مثل ECG)، Sensor systems، Control systems.</p>
+<h3>3. تصنيف الإشارات</h3>
+<table><thead><tr><th>التصنيف</th><th>المعنى</th></tr></thead><tbody>
+<tr><td><b class="t">Continuous</b> / <b class="t">Discrete</b></td><td>المستمرة إلها قيمة بكل لحظة $x(t)$، والمتقطعة بس بنقاط معينة $x[n]$</td></tr>
+<tr><td><b class="t">Analog</b> / <b class="t">Digital</b></td><td>Digital = <b>discrete</b> و<b>quantized</b> و<b>ثابتة بين اللحظات المتجاورة</b></td></tr>
+<tr><td><b class="t">Deterministic</b> / <b class="t">Random</b></td><td>المحددة نعرف قيمتها بالضبط، والعشوائية نعرف بس خصائصها الإحصائية</td></tr>
+<tr><td><b class="t">Periodic</b> / <b class="t">Non-periodic</b></td><td>الدورية تتكرر كل فترة ثابتة</td></tr>
+<tr><td><b class="t">Even</b> / <b class="t">Odd</b></td><td>الزوجية متناظرة حول المحور العمودي، والفردية متناظرة حول نقطة الأصل</td></tr></tbody></table>
+<div class="g2"><div><div class="plot" data-p="even"></div><div class="cap">Even</div></div><div><div class="plot" data-p="odd"></div><div class="cap">Odd</div></div></div>
+<h3>4. الإشارات الأساسية</h3>
+<div class="g2"><div><div class="plot" data-p="u"></div><div class="cap">Unit step $u[n]$</div></div><div><div class="plot" data-p="d"></div><div class="cap">Unit impulse $\delta[n]$</div></div><div><div class="plot" data-p="r"></div><div class="cap">Unit ramp $r[n]$</div></div><div><div class="plot" data-p="e1"></div><div class="cap">Exponential $e^{-t}$</div></div></div>
+<h3>5. جرّبها بإيدك</h3>
+<p>اختار الإشارة، وزيحها أو اقلبها، وشوف دالتها الرياضية تتغير ويه الرسم:</p>
+<div class="w" data-w="basic"></div>`,
+laws:[
+{n:'دالة الخطوة',en:'Unit step',tex:R`u[n]=\begin{cases}0 & n<0\\1 & n\ge 0\end{cases}\qquad u(t)=\begin{cases}0 & t<0\\1 & t\ge 0\end{cases}`,sym:[['$n$','رقم العينة (discrete)'],['$t$','الزمن (continuous)']],use:'إذا الرسم صفر وبعدين يصير 1 ويبقى 1.',how:['شوف من وين تبدي القيمة 1، وسمّي هالمكان $k$','إذا تبدي من $n=k$ فهي $u[n-k]$','اكتبها بالـ cases: 1 لـ $n\\ge k$، و0 لـ $n<k$']},
+{n:'النبضة',en:'Unit impulse (delta)',tex:R`\delta[n]=\begin{cases}1 & n=0\\0 & n\ne 0\end{cases}\qquad \delta(t)=\begin{cases}+\infty & t=0\\0 & t\ne 0\end{cases}`,sym:[['$\\delta$','دلتا: عينة وحدة بس']],use:'إذا الرسم بيه عينة وحدة بس والباقي صفر.',how:['شوف وين العينة الوحيدة ($n=k$)','إذا ارتفاعها $a$، فالدالة $a\\,\\delta[n-k]$'],note:'المتقطعة قيمتها 1، والمستمرة $+\\infty$.'},
+{n:'المنحدر',en:'Unit ramp',tex:R`r[n]=\begin{cases}n & n\ge 0\\0 & n<0\end{cases}`,sym:[],use:'إذا الرسم يصعد خطياً (0، 1، 2، 3...).',how:['تأكد إن القيمة تساوي $n$ نفسه','إذا تبدي الصعود من $n=k$، فهي $r[n-k]$']},
+{n:'الأسية',en:'Exponential',tex:R`x(t)=e^{\sigma t}`,sym:[['$\\sigma$','سيكما، معامل الأس']],use:'تحديد إذا الإشارة تتناقص أو تتزايد.',how:['$\\sigma<0$ يعني <b>decay</b> (تتناقص)','$\\sigma>0$ يعني <b>growth</b> (تتزايد)']},
+{n:'الدورية',en:'Periodic signal',tex:R`x(t+T_0)=x(t)\qquad x[n+N_0]=x[n]`,sym:[['$T_0$ ، $N_0$','الدورة (فترة التكرار)']],use:'تعريف الإشارة الدورية.',how:['إذا الإشارة ترجع نفسها بعد فترة ثابتة لكل $t$، فهي دورية']},
+{n:'الزوجية والفردية',en:'Even / Odd',tex:R`\text{Even: }x(-t)=x(t)\qquad\text{Odd: }x(t)=-x(-t)`,sym:[],use:'سؤال "هل الإشارة even لو odd؟"',how:['عوّض $-t$ بدل $t$ (أو قارن القيم المتناظرة)','إذا تساووا فهي <b>even</b>','إذا تعاكسوا بالإشارة فهي <b>odd</b>، ولازم $x(0)=0$'],note:'الإشارة الفردية دائماً صفر عند الأصل، لأن $x(0)=-x(0)$.'}],
+ex:[
+{t:'اكتب الدالة الرياضية للرسم',src:'Quiz 1 · الامتحان التجريبي',q:'<span class="en">Write the mathematical model (mathematical function) of the graphic below.</span>',fig:'u',steps:[
+ ['اقرا القيم من الرسم','قبل الصفر ($n=-1,-2,\\dots$) كل القيم <b>0</b>.'],
+ ['شوف من وين تبدي','من $n=0$ وطالع كل القيم <b>1</b>.'],
+ ['اعرف الإشارة','صفر بعدين واحد ويبقى، هذا شكل <b>unit step</b> بدون إزاحة.'],
+ ['اكتبها بالـ cases','نكتب قيمتين: وحدة للمنطقة اللي قيمتها 1، ووحدة للي قيمتها 0.']],
+ ans:R`$$u[n]=\begin{cases}0 & n<0\\1 & n\ge 0\end{cases}$$`},
+{t:'دالة خطوة مزاحة',src:'تمرين بنفس فكرة الكويز',q:'اكتب الدالة الرياضية للرسم:',fig:'u2',steps:[
+ ['شوف من وين تبدي القيمة 1','تبدي من $n=2$.'],
+ ['حدد الإزاحة','البداية صارت عند 2 بدل 0، يعني تأخير بـ 2، فالدالة $u[n-2]$.'],
+ ['اكتبها بالـ cases','1 لـ $n\\ge 2$، و0 لـ $n<2$.']],
+ ans:R`$$u[n-2]=\begin{cases}1 & n\ge 2\\0 & n<2\end{cases}$$`},
+{t:'نبضة مزاحة بسعة',src:'تمرين بنفس فكرة الكويز',q:'اكتب الدالة الرياضية للرسم:',fig:'d3',steps:[
+ ['شوف كم عينة بالرسم','عينة وحدة بس، فهي <b>impulse</b>.'],
+ ['وين مكانها؟','عند $n=-1$، يعني $\\delta[n+1]$ (زائد لأن مكانها سالب).'],
+ ['شكد ارتفاعها؟','3، فنضرب بـ 3.']],
+ ans:R`$$3\,\delta[n+1]=\begin{cases}3 & n=-1\\0 & n\ne -1\end{cases}$$`},
+{t:'Even لو Odd؟',src:'تمرين',q:'حدد نوع الإشارتين: $x_1[n]=\\{1,2,\\underline{3},2,1\\}$ و $x_2[n]=\\{-2,-1,\\underline{0},1,2\\}$ (الخط تحت $n=0$).',steps:[
+ ['قارن القيم المتناظرة بـ $x_1$','$x_1[1]=2$ و $x_1[-1]=2$، و $x_1[2]=1$ و $x_1[-2]=1$. متساوية.'],
+ ['النتيجة لـ $x_1$','$x_1[-n]=x_1[n]$، فهي <b>Even</b>.'],
+ ['قارن القيم المتناظرة بـ $x_2$','$x_2[1]=1$ و $x_2[-1]=-1$، و $x_2[2]=2$ و $x_2[-2]=-2$. نفس الرقم بعكس الإشارة.'],
+ ['تأكد من الأصل','$x_2[0]=0$ ✓، شرط الفردية متحقق.']],
+ ans:'$x_1$: <b>Even</b>، و $x_2$: <b>Odd</b>'},
+{t:'Decay لو Growth؟',src:'تمرين',q:'حدد نوع الإشارتين: $e^{-2t}$ و $e^{3t}$',steps:[
+ ['طلّع $\\sigma$ لكل وحدة','$e^{-2t}$: $\\sigma=-2$. و $e^{3t}$: $\\sigma=3$.'],
+ ['طبّق القاعدة','$\\sigma<0$ تتناقص، و $\\sigma>0$ تتزايد.']],
+ ans:'$e^{-2t}$: <b>exponential decay</b>، و $e^{3t}$: <b>exponential growth</b>'}],
+sum:['**Signal** = معلومة كدالة بالزمن، و**System** يشتغل على الإشارة','المخطط: Analog filter ← ADC ← DSP ← DAC ← Reconstruction','الـ analog filter يقلل الـ **aliasing**، وخرج الـ DAC مستمر بالزمن ومتقطع بالسعة','Digital = discrete + quantized + ثابتة بين اللحظات','Odd يعني $x(0)=0$ دائماً','$u[n]$: 0 ثم 1، و$\\delta[n]$: 1 بس عند الصفر، و$r[n]=n$ لـ $n\\ge0$','$e^{\\sigma t}$: $\\sigma<0$ decay، و$\\sigma>0$ growth']},
+/* ================= L2 ================= */
+{n:'محاضرة 2',t:'Signal Transformations · Energy & Power',ar:'تحويلات الإشارة والطاقة والقدرة',yt:'https://youtu.be/FRPpFlZj-IA',
+idea:R`
+<h3>1. شنو يعني تحويل الإشارة؟</h3>
+<p>نغيّر الشي اللي داخل القوس ($n$)، فالإشارة تتحرك أو تنقلب أو تنضغط. أو نضرب القيم برقم فتكبر أو تصغر.</p>
+<table><thead><tr><th>التحويل</th><th>الصيغة</th><th>شنو يسوي</th></tr></thead><tbody>
+<tr><td class="en"><b>Time shift</b></td><td>$x[n-n_0]$ ، $x[n+n_0]$</td><td>الأولى <b>delay</b> (يمين)، والثانية <b>advance</b> (يسار)</td></tr>
+<tr><td class="en"><b>Time reversal</b></td><td>$x[-n]$</td><td>انعكاس حول $n=0$</td></tr>
+<tr><td class="en"><b>Time scaling</b></td><td>$x[kn]$ ، $x[n/k]$</td><td><b>down-sampling</b> و<b>up-sampling</b></td></tr>
+<tr><td class="en"><b>Amplitude scaling</b></td><td>$c\,x[n]$</td><td>نضرب كل قيمة بـ $c$</td></tr></tbody></table>
+<div class="mem"><b>🧠 القاعدة الذهبية</b>بالإزاحة الحركة عكس الإشارة: <b>ناقص ← يمين</b>، و<b>زائد ← يسار</b>.<br>وإذا تلخبطت، استخدم <b>التعويض</b>: لكل $n$ احسب اللي داخل القوس، وخذ قيمة $x$ عنده. هاي الطريقة ما تغلط أبداً.</div>
+<h3>2. جرّب التحويلات</h3>
+<p>هاي إشارة Example 2 بالمحاضرة. اختار التحويل وشوف الرسم وجدول التعويض:</p>
+<div class="w" data-w="xform"></div>
+<h3>3. الطاقة والقدرة</h3>
+<p><b>الطاقة (Energy)</b> هي المساحة تحت مربع الإشارة على كل الزمن. و<b>القدرة (Power)</b> هي معدل الطاقة بالنسبة للزمن.</p>
+<table><thead><tr><th>النوع</th><th>الشرط</th><th>غالباً</th></tr></thead><tbody>
+<tr><td class="en"><b>Energy signal</b></td><td>$0<E<\infty$ و $P=0$</td><td>غير دورية</td></tr>
+<tr><td class="en"><b>Power signal</b></td><td>$0<P<\infty$ و $E=\infty$</td><td>دورية</td></tr>
+<tr><td class="en"><b>Neither</b></td><td>لا هاي ولا هاي</td><td>مثل $t\,u(t)$</td></tr></tbody></table>`,
+laws:[
+{n:'الإزاحة الزمنية',en:'Time shift',tex:R`y[n]=x[n-n_0]\ \ (\text{delay})\qquad y[n]=x[n+n_0]\ \ (\text{advance})`,sym:[['$n_0$','مقدار الإزاحة (رقم موجب)']],use:'رسم $x[n-2]$ أو $x[n+3]$...',how:['ناقص: كل عينة تنزاح <b>يمين</b> بـ $n_0$','زائد: كل عينة تنزاح <b>يسار</b> بـ $n_0$','القيم نفسها ما تتغير، بس مكانها']},
+{n:'الانعكاس',en:'Time reversal',tex:R`y[n]=x[-n]`,sym:[],use:'رسم $x[-n]$',how:['العينة اللي عند $n$ تروح لـ $-n$','العينة اللي عند الصفر تبقى مكانها']},
+{n:'التحجيم الزمني',en:'Time scaling',tex:R`y[n]=x[kn]\ \ (\text{down-sampling})\qquad y[n]=x[n/k]\ \ (\text{up-sampling})`,sym:[['$k$','عامل التحجيم']],use:'رسم $x[2n]$ أو $x[n/2]$',how:['$x[2n]$: ناخذ بس العينات اللي مكانها يقبل القسمة على 2، ونقسم مكانها على 2','$x[n/2]$: كل عينة تروح لضعف مكانها، والمواقع الفردية تصير <b>صفر</b>']},
+{n:'التحجيم بالسعة',en:'Amplitude scaling',tex:R`y[n]=c\,x[n]`,sym:[['$c$','ثابت']],use:'$2x[n]$، $-x[n]$...',how:['نضرب كل قيمة بـ $c$، والمكان ما يتغير']},
+{n:'التحويل المركب',en:'Combined: x[−n+k]',tex:R`x[-n+k]=x[-(n-k)]`,sym:[],use:'مثل $x[-n+2]$',how:['أول شي <b>اقلب</b>: $x[-n]$','بعدين <b>زيح يمين</b> بـ $k$','أو بسهولة: عوّض قيم $n$ مباشرة']},
+{n:'الطاقة',en:'Signal energy',tex:R`E=\int_{-\infty}^{\infty}|x(t)|^2\,dt`,sym:[['$E$','الطاقة'],['$|x(t)|^2$','مربع الإشارة']],use:'أول خطوة بأي سؤال Energy / Power.',how:['ربّع الإشارة','حدد حدود التكامل (وين الإشارة مو صفر)','كامل. إذا الجواب رقم محدود فهي Energy signal']},
+{n:'القدرة',en:'Signal power',tex:R`P=\frac{1}{T}\int_{-T/2}^{T/2}|x(t)|^2dt\qquad P_{avg}=\lim_{T\to\infty}\frac{1}{T}\int_{-T/2}^{T/2}|x(t)|^2dt`,sym:[['$T$','طول الفترة']],use:'إذا الطاقة طلعت $\\infty$.',how:['احسب الطاقة على فترة $T$','اقسم على $T$ وخذ الـ limit لما $T\\to\\infty$']},
+{n:'التصنيف',en:'Energy vs Power',tex:R`\text{Energy: }0<E<\infty,\ P=0\qquad \text{Power: }0<P<\infty,\ E=\infty`,sym:[],use:'الجواب النهائي لسؤال التصنيف.',how:['إذا $E$ محدودة ← Energy','إذا $E=\\infty$ و $P$ محدودة ← Power','إذا الاثنين $\\infty$ ← Neither']}],
+ex:[
+{t:'ارسم $x[n-2]$',src:'Example 1 · المحاضرة',q:'إذا $x[1]=1,\\ x[2]=2,\\ x[3]=3,\\ x[4]=2,\\ x[5]=1$، ارسم $x[n-2]$.',fig:'ex1x',steps:[
+ ['حدد نوع التحويل','داخل القوس $n-2$ (ناقص)، يعني <b>delay</b>: إزاحة لليمين بـ 2.'],
+ ['عوّض لكل $n$','$y[3]=x[1]=1$، $y[4]=x[2]=2$، $y[5]=x[3]=3$، $y[6]=x[4]=2$، $y[7]=x[5]=1$'],
+ ['ارسم','نفس الشكل بالضبط، بس يبدي من $n=3$ بدل $n=1$.','ex1a']],
+ ans:R`$$x[n-2]:\ \{1,2,3,2,1\}\ \text{at}\ n=3,\dots,7$$`},
+{t:'ارسم $x[-n]$',src:'Example 1 · المحاضرة',q:'لنفس الإشارة، ارسم $x[-n]$.',fig:'ex1x',steps:[
+ ['حدد نوع التحويل','انعكاس حول $n=0$.'],
+ ['عوّض','$y[-1]=x[1]=1$، $y[-2]=x[2]=2$، $y[-3]=x[3]=3$، $y[-4]=x[4]=2$، $y[-5]=x[5]=1$'],
+ ['ارسم','الشكل صار على الجانب السالب، مثل المراية.','ex1b']],
+ ans:R`$$x[-n]:\ \{1,2,3,2,1\}\ \text{at}\ n=-5,\dots,-1$$`},
+{t:'ارسم $x[n/2]$',src:'Example 1 · المحاضرة',q:'لنفس الإشارة، ارسم $x[n/2]$.',fig:'ex1x',steps:[
+ ['حدد نوع التحويل','$x[n/2]$ يعني <b>up-sampling</b> بعامل 2.'],
+ ['عوّض للزوجية','$y[2]=x[1]=1$، $y[4]=x[2]=2$، $y[6]=x[3]=3$، $y[8]=x[4]=2$، $y[10]=x[5]=1$'],
+ ['المواقع الفردية','$n=3$ يعطي $x[1.5]$، وهذا ما موجود، فهو <b>0</b>. ونفس الشي لكل $n$ فردي.'],
+ ['ارسم','الإشارة صارت أطول بمرتين وبين كل عينتين صفر.','ex1c']],
+ ans:'العينات عند $n=2,4,6,8,10$ بالقيم $1,2,3,2,1$، والباقي صفر'},
+{t:'ارسم $x[2n]$',src:'Example 2 · المحاضرة',q:'إذا $x[1]=1,\\ x[2]=2,\\ x[3]=3,\\ x[4]=3$، ارسم $x[2n]$.',fig:'ex2x',steps:[
+ ['حدد نوع التحويل','$x[2n]$ يعني <b>down-sampling</b>: ناخذ بس العينات الزوجية.'],
+ ['عوّض','$y[0]=x[0]=0$، $y[1]=x[2]=2$، $y[2]=x[4]=3$، و $y[3]=x[6]=0$'],
+ ['شنو صار بالفردية؟','$x[1]$ و $x[3]$ <b>انحذفت</b>، لأن ماكو $n$ صحيح يعطي $2n=1$ أو $3$.','ex2b']],
+ ans:'$y[1]=2$ و $y[2]=3$ والباقي صفر'},
+{t:'ارسم $x[-n+2]$',src:'Example 2 · المحاضرة',q:'لنفس الإشارة، ارسم $x[-n+2]$.',fig:'ex2x',steps:[
+ ['الطريقة الأولى: خطوتين','اقلب: $x[-n]$، وبعدين زيح يمين 2، لأن $x[-n+2]=x[-(n-2)]$.','ex2c'],
+ ['الطريقة الثانية: التعويض','$n=1$: $x[1]=1$، $n=0$: $x[2]=2$، $n=-1$: $x[3]=3$، $n=-2$: $x[4]=3$'],
+ ['ارسم','العينات عند $n=-2,-1,0,1$.','ex2d']],
+ ans:R`$$x[-n+2]:\ y[-2]=3,\ y[-1]=3,\ y[0]=2,\ y[1]=1$$`},
+{t:'طاقة $e^{-t}u(t)$',src:'Example 1 · المحاضرة',q:'احسب طاقة $x(t)=e^{-t}u(t)$ وحدد نوعها.',steps:[
+ ['اكتب القانون','$E=\\int_{-\\infty}^{\\infty}|x(t)|^2dt$'],
+ ['ربّع الإشارة','$|e^{-t}u(t)|^2=e^{-2t}u(t)$'],
+ ['حدد الحدود','$u(t)$ تخليها صفر قبل $t=0$، فنكامل من 0 لـ $\\infty$: $E=\\int_0^{\\infty}e^{-2t}dt$'],
+ ['كامل','$=-\\tfrac12e^{-2t}\\Big|_0^{\\infty}=0-(-\\tfrac12)=\\tfrac12$'],
+ ['صنّف','$E=\\tfrac12$ محدودة، فهي <b>Energy signal</b>.']],
+ ans:R`$$E=\tfrac12\ \Rightarrow\ \text{Energy signal}$$`},
+{t:'طاقة $e^{-at}u(t)$',src:'Example 2 · المحاضرة',q:'احسب طاقة $x(t)=e^{-at}u(t)$، حيث $a>0$.',steps:[
+ ['ربّع','$e^{-2at}$ لـ $t\\ge0$'],
+ ['كامل','$E=\\int_0^{\\infty}e^{-2at}dt=-\\frac{1}{2a}e^{-2at}\\Big|_0^{\\infty}=\\frac{1}{2a}$'],
+ ['صنّف','$\\frac{1}{2a}<\\infty$، فهي <b>Energy signal</b>.']],
+ ans:R`$$E=\frac{1}{2a}$$`},
+{t:'طاقة النبضة المستطيلة',src:'Example 3 · المحاضرة',q:'نبضة سعتها $A$ من $-\\frac T2$ لـ $\\frac T2$، وصفر غيرها. احسب طاقتها.',steps:[
+ ['ربّع','داخل النبضة $|x|^2=A^2$، وبرّه صفر.'],
+ ['كامل على عرض النبضة','$E=\\int_{-T/2}^{T/2}A^2dt=A^2\\,t\\Big|_{-T/2}^{T/2}$'],
+ ['عوّض الحدود','$=A^2\\big(\\tfrac T2+\\tfrac T2\\big)=A^2T$']],
+ ans:R`$$E=A^2T$$`},
+{t:'صنّف $t\\,u(t)$',src:'الواجب',q:'هل $x(t)=t\\,u(t)$ إشارة energy لو power؟',steps:[
+ ['احسب الطاقة','$E=\\int_0^{\\infty}t^2dt=\\frac{t^3}{3}\\Big|_0^{\\infty}=\\infty$، فمو Energy.'],
+ ['احسب القدرة','$P=\\lim_{T\\to\\infty}\\frac1T\\int_0^{T/2}t^2dt=\\lim\\frac{T^2}{24}=\\infty$، فمو Power.'],
+ ['النتيجة','الاثنين لا نهائيات.']],
+ ans:'<b>Neither</b>: لا energy ولا power'}],
+sum:['ناقص ← يمين (**delay**)، وزائد ← يسار (**advance**)','$x[-n]$ انعكاس، و$x[2n]$ down-sampling، و$x[n/2]$ up-sampling','$x[-n+k]$: اقلب ثم زيح يمين $k$','بالشك: <b>التعويض</b> لكل $n$','$E=\\int|x|^2dt$، و$e^{-at}u(t)\\Rightarrow\\frac1{2a}$، والنبضة $A^2T$','Energy: $E$ محدودة و$P=0$. وPower: $P$ محدودة و$E=\\infty$']},
+/* ================= L3 ================= */
+{n:'محاضرة 3',t:'Frequency in Continuous & Discrete Time',ar:'التردد بالإشارات المستمرة والمتقطعة',yt:'https://youtu.be/Jmv5z1wpC3U',
+idea:R`
+<h3>1. الإشارة الجيبية المستمرة</h3>
+<p>هي أبسط إشارة دورية: موجة cos. وإلها ثلاث خصائص:</p>
+<ol><li><b>دائماً دورية</b></li><li><b>كل تردد يعطي إشارة مختلفة</b></li><li><b>كلما زاد $F$ تتذبذب أسرع</b>، وما إله حد أعلى</li></ol>
+<h3>2. الإشارة الجيبية المتقطعة: ليش غريبة؟</h3>
+<p>لأننا ناخذ عينات بس بأرقام صحيحة $n=0,1,2,\dots$، فتصير عندها خصائص مختلفة:</p>
+<ol><li><b>مو دائماً دورية</b>: لازم $f$ يكون كسر نسبي</li><li><b>الترددات اللي بيناتها $2\pi$ نفس الشي</b> (aliases)</li><li><b>أعلى تردد هو $\pi$</b>، وبعده ترجع</li></ol>
+<table><thead><tr><th>الخاصية</th><th>Continuous</th><th>Discrete</th></tr></thead><tbody>
+<tr><td>الوحدة</td><td>$\Omega$ rad/s، و$F$ Hz</td><td>$\omega$ rad/sample، و$f$ cycles/sample</td></tr>
+<tr><td>الدورية</td><td>دائماً</td><td>بس إذا $f$ نسبي</td></tr>
+<tr><td>التفرّد</td><td>كل تردد مميز</td><td>الترددات اللي بيناتها $2\pi$ متطابقة</td></tr>
+<tr><td>المدى</td><td>$-\infty<F<\infty$</td><td>$-\pi\le\omega\le\pi$</td></tr>
+<tr><td>أعلى تردد</td><td>ما إله حد</td><td>$\omega=\pi$، يعني $(-1)^n$</td></tr></tbody></table>
+<h3>3. شوفها بعينك</h3>
+<p>حرّك $F$ و$F_s$، وشوف شلون $f=F/F_s$ يتغير، ووكت يصير aliasing:</p>
+<div class="w" data-w="sine"></div>`,
+laws:[
+{n:'الجيبية المستمرة',en:'Continuous-time sinusoid',tex:R`x_a(t)=A\cos(\Omega t+\theta)=A\cos(2\pi Ft+\theta)`,sym:[['$A$','السعة'],['$\\Omega$','التردد الزاوي (rad/s)'],['$F$','التردد (Hz)'],['$\\theta$','الطور (rad)']],use:'أي سؤال عن إشارة cos مستمرة.',how:['معامل $t$ هو $\\Omega$']},
+{n:'العلاقة بين Ω و F والدورة',en:'Ω, F and the period',tex:R`\Omega=2\pi F\qquad T_p=\frac{1}{F}=\frac{2\pi}{\Omega}`,sym:[['$T_p$','الدورة الأساسية']],use:'إيجاد دورة إشارة مستمرة.',how:['طلّع $\\Omega$ (معامل $t$)','$F=\\frac{\\Omega}{2\\pi}$','$T_p=\\frac1F$']},
+{n:'الجيبية المتقطعة',en:'Discrete-time sinusoid',tex:R`x(n)=A\cos(\omega n+\theta)=A\cos(2\pi fn+\theta),\qquad \omega=2\pi f`,sym:[['$\\omega$','rad/sample'],['$f$','cycles/sample']],use:'أي سؤال عن cos متقطعة.',how:['معامل $n$ هو $\\omega$','$f=\\frac{\\omega}{2\\pi}$']},
+{n:'شرط الدورية',en:'Periodicity condition',tex:R`x(n+N)=x(n)\iff f_0=\frac{k}{N}\ \ (\text{rational})`,sym:[['$N$','الدورة الأساسية (عدد عينات)'],['$k$','عدد صحيح']],use:'"هل الإشارة المتقطعة دورية؟ شكد دورتها؟"',how:['طلّع $\\omega$ واحسب $f=\\frac{\\omega}{2\\pi}$','إذا الـ $\\pi$ تشطّب وصار كسر، فهو نسبي','بسّط الكسر لأبسط صورة','المقام هو $N$. وإذا ما تشطّبت $\\pi$، فهي غير دورية'],note:'لازم تبسّط! $\\frac{30}{60}=\\frac12$ يعني $N=2$ مو 60.'},
+{n:'التكرار (Aliases)',en:'Frequencies 2π apart',tex:R`\cos\big((\omega_0+2\pi k)n+\theta\big)=\cos(\omega_0n+\theta)`,sym:[],use:'ليش المدى من $-\\pi$ لـ $\\pi$.',how:['أي تردد نضيف عليه $2\\pi$ يعطي نفس العينات']},
+{n:'المدى وأعلى تردد',en:'Range & highest frequency',tex:R`-\pi\le\omega\le\pi\quad-\tfrac12\le f\le\tfrac12\qquad \omega=\pi\Rightarrow x(n)=(-1)^n`,sym:[],use:'أسئلة أعلى تردد.',how:['أعلى تردد $\\omega=\\pi$: الإشارة تتقلب كل عينة']}],
+ex:[
+{t:'دورة $\\cos(t+\\frac{\\pi}{4})$',src:'Example · المحاضرة',q:'هل $x(t)=\\cos(t+\\frac{\\pi}{4})$ دورية؟ وإذا دورية شكد دورتها؟',steps:[
+ ['نوع الإشارة','مستمرة ($t$)، والمستمرة دائماً دورية.'],
+ ['طلّع $\\Omega$','معامل $t$ هو 1، يعني $\\Omega=1$.'],
+ ['احسب $F$','$F=\\frac{\\Omega}{2\\pi}=\\frac{1}{2\\pi}$'],
+ ['احسب الدورة','$T_p=\\frac1F=2\\pi$']],
+ ans:R`$$\text{Periodic},\quad T_p=2\pi$$`},
+{t:'دورة $\\cos(\\frac{\\pi n}{6})$',src:'Example · المحاضرة',q:'هل $x(n)=\\cos(\\frac{\\pi n}{6})$ دورية؟ وشكد $N$؟',fig:'cos6',steps:[
+ ['طلّع $\\omega$','$\\omega=\\frac{\\pi}{6}$'],
+ ['احسب $f$','$f=\\frac{\\omega}{2\\pi}=\\frac{\\pi/6}{2\\pi}=\\frac{1}{12}$'],
+ ['هل نسبي؟','نعم، $\\frac{1}{12}$ كسر بين عددين صحيحين، والـ $\\pi$ تشطّبت.'],
+ ['الدورة','الكسر مبسّط، والمقام 12. شوف بالرسم: كل 12 عينة ترجع نفسها.']],
+ ans:R`$$N=12$$`},
+{t:'$f=\\frac{31}{60}$ و $f=\\frac{30}{60}$',src:'Example · المحاضرة',q:'شكد الدورة إذا $f_1=\\frac{31}{60}$؟ وإذا $f_2=\\frac{30}{60}$؟',steps:[
+ ['$f_1$: هل ينبسط؟','31 عدد أولي، فـ $\\frac{31}{60}$ ما ينبسط، و $N_1=60$.'],
+ ['$f_2$: بسّط','$\\frac{30}{60}=\\frac{1}{2}$، فـ $N_2=2$.'],
+ ['الملاحظة','تغيير صغير بالتردد غيّر الدورة من 60 لـ 2. هذا بس بالمتقطعة.']],
+ ans:'$N_1=60$ ، $N_2=2$'},
+{t:'هل $\\cos(n)$ دورية؟',src:'Example · المحاضرة',q:'هل $x(n)=\\cos(n)$ دورية؟',fig:'cosn',steps:[
+ ['طلّع $\\omega$','$\\omega=1$'],
+ ['احسب $f$','$f=\\frac{1}{2\\pi}$'],
+ ['هل نسبي؟','لا. $\\pi$ ما تشطّبت، و$\\frac{1}{2\\pi}$ عدد غير نسبي، فما يتكتب $\\frac kN$.']],
+ ans:'<b>غير دورية</b>، مع إنها تبين جيبية'},
+{t:'دورة $\\cos(\\frac{3\\pi n}{8})$',src:'تمرين إضافي',q:'شكد الدورة الأساسية لـ $x(n)=\\cos(\\frac{3\\pi n}{8})$؟',steps:[
+ ['طلّع $\\omega$','$\\omega=\\frac{3\\pi}{8}$'],
+ ['احسب $f$','$f=\\frac{3\\pi/8}{2\\pi}=\\frac{3}{16}$'],
+ ['بسّط وطلّع المقام','3 و16 ما بيناتهم عامل مشترك، فـ $N=16$.']],
+ ans:R`$$N=16$$`},
+{t:'أعلى تردد',src:'Example · المحاضرة',q:'شنو شكل الإشارة المتقطعة عند أعلى تردد $\\omega=\\pi$؟',fig:'alt',steps:[
+ ['عوّض','$x(n)=\\cos(\\pi n)$'],
+ ['احسب القيم','$n=0$: 1، و$n=1$: $-1$، و$n=2$: 1، و$n=3$: $-1$...'],
+ ['اكتبها بشكل مختصر','تتقلب كل عينة، يعني $(-1)^n$.']],
+ ans:R`$$x(n)=\cos(\pi n)=(-1)^n$$`}],
+sum:['المستمرة: $\\Omega=2\\pi F$، و$T_p=\\frac1F$، ودائماً دورية','المتقطعة: $\\omega=2\\pi f$، ودورية بس إذا $f=\\frac kN$ نسبي','**بسّط الكسر**، والمقام هو $N$','$\\cos(n)$ غير دورية لأن $f=\\frac{1}{2\\pi}$','الترددات اللي بيناتها $2\\pi$ متطابقة، والمدى $-\\pi\\le\\omega\\le\\pi$','أعلى تردد $\\omega=\\pi$، و$x(n)=(-1)^n$']},
+/* ================= L4 ================= */
+{n:'محاضرة 4',t:'Continuous & Discrete-Time Systems',ar:'الأنظمة وخصائصها',yt:'https://youtu.be/Z6HB6CbJfsM',
+idea:R`
+<h3>1. شنو النظام؟</h3>
+<div class="def"><b>System</b><p class="en">A system operates on a signal (the input) to modify, transform or re-express it in another form (the output).</p></div>
+<div class="flow"><span>x</span><em>→</em><span style="padding:10px 26px">S</span><em>→</em><span>y</span></div>
+<ul><li>الأسهم = إشارات، والصناديق = أنظمة</li><li>$y=Sx$ معناها النظام $S$ يشتغل على $x$، <b>مو ضرب!</b></li><li>إذا الدخل والخرج مستمرات نسميه <b>Continuous-time system</b>، وإذا متقطعات <b>Discrete-time system</b></li></ul>
+<h3>2. أنواع الأنظمة</h3>
+<table><thead><tr><th>النظام</th><th>المعادلة</th><th>ملاحظة</th></tr></thead><tbody>
+<tr><td class="en"><b>Scaling</b></td><td>$y(t)=a\,x(t)$</td><td>$|a|>1$ <b>amplifier</b>، و$|a|<1$ <b>attenuator</b>، و$a<0$ <b>inverting</b></td></tr>
+<tr><td class="en"><b>Differentiator</b></td><td>$y(t)=x'(t)$</td><td></td></tr>
+<tr><td class="en"><b>Integrator</b></td><td>$y(t)=\int_a^t x(\tau)d\tau$</td><td></td></tr>
+<tr><td class="en"><b>Time shift</b></td><td>$y(t)=x(t-T)$</td><td>$T>0$ <b>delay</b>، و$T<0$ <b>predictor</b></td></tr>
+<tr><td class="en"><b>Summing / Difference / Multiplier</b></td><td>$x_1+x_2$ ، $x_1-x_2$ ، $x_1x_2$</td><td>دوائر بيها $+$ أو $-$ أو $\times$</td></tr></tbody></table>
+<h3>3. ربط الأنظمة</h3>
+<table><thead><tr><th>النوع</th><th>المعنى</th></tr></thead><tbody>
+<tr><td class="en"><b>Cascade (Series)</b></td><td>خرج الأول = دخل الثاني</td></tr>
+<tr><td class="en"><b>Parallel</b></td><td>نفس الدخل للاثنين، وخرجهم ينجمع</td></tr>
+<tr><td class="en"><b>Combination</b></td><td>خليط من الاثنين</td></tr>
+<tr><td class="en"><b>Feedback</b></td><td>خرج الثاني يرجع وينجمع ويه الدخل</td></tr></tbody></table>
+<h3>4. الخصائص الخمسة باختصار</h3>
+<table><thead><tr><th>الخاصية</th><th>السؤال اللي تسأله لنفسك</th></tr></thead><tbody>
+<tr><td class="en"><b>Memoryless</b></td><td>هل الخرج يعتمد بس على الدخل <b>بنفس اللحظة</b>؟</td></tr>
+<tr><td class="en"><b>Causal</b></td><td>هل ما يعتمد على <b>المستقبل</b>؟</td></tr>
+<tr><td class="en"><b>Linear</b></td><td>هل يحقق الجمع والضرب بثابت؟</td></tr>
+<tr><td class="en"><b>Time-invariant</b></td><td>هل إزاحة الدخل تعطي نفس الإزاحة بالخرج؟</td></tr>
+<tr><td class="en"><b>Stable</b></td><td>هل الدخل المحدود يعطي خرج محدود؟</td></tr></tbody></table>
+<p>طريقة فحص كل خاصية بالتفصيل موجودة بتبويب <b>القوانين</b>.</p>`,
+laws:[
+{n:'Memoryless',en:'نظام بدون ذاكرة',tex:R`y[n]\ \text{depends only on}\ x[n]`,sym:[],use:'الخاصية الأولى.',how:['شوف كل حد بيه $x$ بالمعادلة','إذا كله $x[n]$ (نفس اللحظة) ← <b>Memoryless</b> ✓','إذا بيه $x[n-1]$ أو $x[n+1]$ أو جمع ← <b>has memory</b> ✗'],note:'$y[n]=\\alpha x[n]$ ✓، و $y[n]=\\alpha x[n]+\\beta x[n-1]$ ✗'},
+{n:'Causal',en:'سببي',tex:R`y[n]\ \text{depends on}\ x[n],x[n-1],\dots\ \text{(no future)}`,sym:[],use:'الخاصية الثانية.',how:['دور على أي $x[n+k]$ بـ $k>0$ (مستقبل)','إذا ماكو ← <b>Causal</b> ✓','إذا أكو ← <b>Non-causal</b> ✗'],note:'انتبه لـ $x[-n]$ و $x[2n]$: عند $n=-1$ أو $n=1$ تحتاج قيمة مستقبلية، فهي non-causal.'},
+{n:'Linear',en:'خطي',tex:R`T\{\alpha_1x_1+\alpha_2x_2\}=\alpha_1y_1+\alpha_2y_2`,sym:[['$\\alpha$','ثابت'],['$y_1,y_2$','خرج النظام لـ $x_1,x_2$']],use:'الخاصية الثالثة.',how:['اكتب $y_1=T\\{x_1\\}$ و $y_2=T\\{x_2\\}$','دخّل $\\alpha_1x_1+\\alpha_2x_2$ بالمعادلة','إذا طلع $\\alpha_1y_1+\\alpha_2y_2$ ← <b>Linear</b> ✓'],note:'أي تربيع أو أس أو ثابت مضاف (مثل $+3$) يخرّب الخطية.'},
+{n:'Time-invariant',en:'لا يتغير بالزمن',tex:R`x[n-n_0]\to y_1[n]\overset{?}{=}y[n-n_0]`,sym:[['$n_0$','مقدار الإزاحة']],use:'الخاصية الرابعة.',how:['<b>$y_1$:</b> بدّل $x[n]$ بـ $x[n-n_0]$ بس (اترك أي $n$ برّه $x$ مثل ما هو)','<b>$y[n-n_0]$:</b> بدّل كل $n$ بـ $n-n_0$','إذا تساووا ← <b>TI</b> ✓، وإذا لا ← <b>time-varying</b> ✗'],note:'إذا أكو $n$ برّه $x$ (مثل $n\\,x[n]$ أو $\\cos\\omega_c t$) فغالباً time-varying.'},
+{n:'Stable (BIBO)',en:'مستقر',tex:R`|x[n]|\le B<\infty\ \Rightarrow\ |y[n]|\le B'<\infty`,sym:[['$B$','حد محدود']],use:'الخاصية الخامسة.',how:['افرض الدخل محدود: $|x|\\le B$','شوف هل الخرج يبقى محدود','إذا تكدر تلكى دخل محدود يعطي خرج يكبر بلا حدود ← <b>Unstable</b> ✗']},
+{n:'Scaling & Time shift',en:'أنظمة أساسية',tex:R`y(t)=a\,x(t)\qquad y(t)=x(t-T)`,sym:[['$a$','gain'],['$T$','الإزاحة']],use:'أسئلة التعاريف.',how:['$|a|>1$ amplifier، و$|a|<1$ attenuator، و$a<0$ inverting','$T>0$ delay، و$T<0$ predictor']}],
+ex:[
+{t:'$y(t)=x(t)\\cos\\omega_c t$',src:'Example 1 · المحاضرة',q:'حدد خصائص النظام $y(t)=x(t)\\cos\\omega_ct$',steps:[
+ ['Memoryless؟','يعتمد بس على $x(t)$ بنفس اللحظة ← <b>✓ Memoryless</b>'],
+ ['Causal؟','ماكو قيمة مستقبلية ← <b>✓ Causal</b>'],
+ ['Linear؟','$T\\{\\alpha_1x_1+\\alpha_2x_2\\}=[\\alpha_1x_1+\\alpha_2x_2]\\cos\\omega_ct=\\alpha_1y_1+\\alpha_2y_2$ ← <b>✓ Linear</b>'],
+ ['Time-invariant؟','$y_1(t)=x(t-t_0)\\cos\\omega_ct$، بس $y(t-t_0)=x(t-t_0)\\cos\\omega_c(t-t_0)$. مو متساويات ← <b>✗ Time-varying</b>'],
+ ['Stable؟','$|\\cos\\omega_ct|\\le1$، فـ $|y(t)|\\le|x(t)|\\le B$ ← <b>✓ Stable</b>']],
+ ans:'Memoryless ✓ · Causal ✓ · Linear ✓ · TI ✗ · Stable ✓'},
+{t:'$y[n]=x[n-1]$',src:'Example 2 · المحاضرة',q:'حدد خصائص النظام $y[n]=x[n-1]$',steps:[
+ ['Memoryless؟','يعتمد على $x[n-1]$ (لحظة سابقة) ← <b>✗ has memory</b>'],
+ ['Causal؟','الماضي بس ← <b>✓ Causal</b>'],
+ ['Linear؟','$\\alpha_1x_1[n-1]+\\alpha_2x_2[n-1]=\\alpha_1y_1+\\alpha_2y_2$ ← <b>✓ Linear</b>'],
+ ['Time-invariant؟','$y_1[n]=x[n-1-n_0]$، و $y[n-n_0]=x[n-n_0-1]$. متساويات ← <b>✓ TI</b>'],
+ ['Stable؟','$|y[n]|=|x[n-1]|\\le B$ ← <b>✓ Stable</b>']],
+ ans:'Memoryless ✗ · Causal ✓ · Linear ✓ · TI ✓ · Stable ✓'},
+{t:'$y[n]=n\\,x[n]$',src:'الواجب',q:'حدد خصائص النظام $y[n]=n\\,x[n]$',steps:[
+ ['Memoryless؟','يعتمد بس على $x[n]$ ← <b>✓ Memoryless</b>'],
+ ['Causal؟','ماكو مستقبل ← <b>✓ Causal</b>'],
+ ['Linear؟','$n(\\alpha_1x_1+\\alpha_2x_2)=\\alpha_1nx_1+\\alpha_2nx_2=\\alpha_1y_1+\\alpha_2y_2$ ← <b>✓ Linear</b>'],
+ ['Time-invariant؟','$y_1[n]=n\\,x[n-n_0]$ (الـ $n$ اللي برّه تبقى)، بس $y[n-n_0]=(n-n_0)x[n-n_0]$. مو متساويات ← <b>✗ Time-varying</b>'],
+ ['Stable؟','خذ $x[n]=1$ (محدود)، يطلع $y[n]=n\\to\\infty$ ← <b>✗ Unstable</b>']],
+ ans:'Memoryless ✓ · Causal ✓ · Linear ✓ · TI ✗ · Stable ✗'},
+{t:'استقرار $y[n]=e^{x[n]}$',src:'مثال المحاضرة',q:'أثبت إن $y[n]=e^{x[n]}$ مستقر.',steps:[
+ ['افرض دخل محدود','$|x[n]|<B$، يعني $-B<x[n]<B$'],
+ ['طبّق الأس على الطرفين','$e^{-B}<e^{x[n]}<e^{B}$'],
+ ['النتيجة','الخرج محصور بين رقمين محدودين، فهو محدود.']],
+ ans:'<b>Stable</b>: $e^{-B}<y[n]<e^{B}$'},
+{t:'استقرار الـ accumulator',src:'مثال المحاضرة',q:'هل $y[n]=\\sum_{k=-\\infty}^{n}x[k]$ مستقر؟',steps:[
+ ['اختار دخل محدود','$x[n]=u[n]$، أعلى قيمة إله 1.'],
+ ['احسب الخرج','$y[n]=\\sum_{k=-\\infty}^{n}u[k]=(n+1)u[n]$'],
+ ['شوف السلوك','لما $n\\to\\infty$ الخرج يكبر بلا حدود.']],
+ ans:'<b>Unstable</b>'},
+{t:'خطية $y[n]=x^2[n]$',src:'تمرين إضافي',q:'هل $y[n]=x^2[n]$ خطي؟',steps:[
+ ['دخّل مجموع','$T\\{x_1+x_2\\}=(x_1+x_2)^2=x_1^2+2x_1x_2+x_2^2$'],
+ ['قارن','$y_1+y_2=x_1^2+x_2^2$، وناقصها الحد $2x_1x_2$.']],
+ ans:'<b>Non-linear</b>'}],
+sum:['$y=Sx$ مو ضرب','amplifier $|a|>1$، attenuator $|a|<1$، inverting $a<0$','delay $T>0$، و predictor $T<0$','Cascade، Parallel، Combination، Feedback','**Memoryless**: $x[n]$ بس. **Causal**: ماكو مستقبل','**Linear**: $\\alpha_1x_1+\\alpha_2x_2\\to\\alpha_1y_1+\\alpha_2y_2$','**TI**: قارن $y_1$ ويه $y[n-n_0]$. و$n$ برّه $x$ غالباً time-varying','**Stable**: دخل محدود ← خرج محدود. والـ accumulator unstable']},
+/* ================= L5 ================= */
+{n:'محاضرة 5',t:'LTI Systems · The Convolution Sum',ar:'الالتفاف (Convolution)',yt:'https://youtu.be/m5FxqMO95Ks',
+idea:R`
+<h3>1. الفكرة بجملتين</h3>
+<p>أي إشارة هي <b>مجموع نبضات مزاحة</b>: $x[n]=\sum_k x[k]\delta[n-k]$.</p>
+<p>إذا النظام <b>LTI</b> ونعرف استجابته للنبضة $h[n]$ (impulse response)، فالخرج هو مجموع استجابات كل هالنبضات، وهذا هو الـ <b>convolution</b>.</p>
+<div class="def"><b>أهم نتيجة</b>نظام LTI يتحدد بالكامل باستجابته للنبضة $h[n]$.</div>
+<h3>2. شوف الـ Convolution يشتغل</h3>
+<p>حرّك $n$: الإشارة $h$ تنقلب وتزحف فوق $x$، ونضرب العينات المتقابلة ونجمع.</p>
+<div class="w" data-w="conv"></div>
+<h3>3. ثلاث طرق للحل</h3>
+<table><thead><tr><th>الطريقة</th><th>متى تستخدمها</th></tr></thead><tbody>
+<tr><td><b>Direct</b> (المباشرة)</td><td>تكتب $y[n]$ لكل $n$ بالقانون</td></tr>
+<tr><td><b>Graphical</b> (البيانية)</td><td>تقلب $h$ وتزحفها، وتفهم شنو يصير</td></tr>
+<tr><td><b>Table lookup</b> (الجدول)</td><td><b>الأسرع بالامتحان</b>: جدول ضرب وجمع أقطار</td></tr></tbody></table>
+<p>الطرق الثلاثة محلولة على نفس المثال بتبويب <b>الأمثلة</b>.</p>`,
+laws:[
+{n:'مجموع الالتفاف',en:'Convolution sum',tex:R`y[n]=x[n]*h[n]=\sum_{k=-\infty}^{\infty}x[k]\,h[n-k]=\sum_{k=-\infty}^{\infty}x[n-k]\,h[k]`,sym:[['$x[n]$','الدخل'],['$h[n]$','impulse response'],['$*$','رمز الـ convolution (مو ضرب)']],use:'إيجاد خرج نظام LTI.',how:['لكل $n$: اضرب $x[k]$ بـ $h[n-k]$','اجمع كل الضربات']},
+{n:'عدد عينات الناتج',en:'Output length',tex:R`N=n_1+n_2-1`,sym:[['$n_1$','عدد عينات $x$'],['$n_2$','عدد عينات $h$']],use:'أول خطوة بأي سؤال convolution.',how:['عد عينات الإشارتين','$N=n_1+n_2-1$']},
+{n:'بداية الناتج',en:'Starting index',tex:R`n_{start}=n_{x,start}+n_{h,start}`,sym:[],use:'وين يبدي $y[n]$.',how:['اجمع رقم بداية $x$ ويه رقم بداية $h$'],note:'إذا الاثنين يبدون من 0، فـ $y$ يبدي من 0.'},
+{n:'الخصائص',en:'Properties',tex:R`x*h=h*x\qquad(x*h)*g=x*(h*g)\qquad x*(h+g)=x*h+x*g`,sym:[],use:'أسئلة نظرية.',how:['<b>Commutative</b>: الترتيب ما يهم','<b>Associative</b>: الأنظمة المتتالية (series) نكدر نعيد ترتيبها','<b>Distributive</b>: الأنظمة المتوازية (parallel) تساوي نظام واحد $h+g$']},
+{n:'التكامل المستمر',en:'Convolution integral',tex:R`y(t)=\int_{-\infty}^{\infty}x(\tau)\,h(t-\tau)\,d\tau`,sym:[['$\\tau$','متغير التكامل']],use:'الحالة المستمرة.',how:['نفس الفكرة، بس بدل الجمع تكامل']}],
+ex:[
+{t:'الطريقة المباشرة',src:'Example · المحاضرة',q:'أوجد $y[n]=x[n]*h[n]$ إذا $x[n]=\\{\\underline{3},1,2\\}$ و $h[n]=\\{\\underline{3},2,1\\}$',fig:'cxh',steps:[
+ ['عدد العينات والبداية','$N=3+3-1=5$، ويبدي من $n=0+0=0$، فنحسب $y[0]$ لحد $y[4]$.'],
+ ['$y[0]$','$x(0)h(0)=3\\times3=9$'],
+ ['$y[1]$','$x(0)h(1)+x(1)h(0)=3\\times2+1\\times3=9$'],
+ ['$y[2]$','$x(0)h(2)+x(1)h(1)+x(2)h(0)=3\\times1+1\\times2+2\\times3=11$'],
+ ['$y[3]$','$x(1)h(2)+x(2)h(1)=1\\times1+2\\times2=5$'],
+ ['$y[4]$','$x(2)h(2)=2\\times1=2$']],
+ ans:R`$$y[n]=\{\underline{9},9,11,5,2\}$$`},
+{t:'الطريقة البيانية',src:'Example · المحاضرة',q:'نفس المثال بالطريقة البيانية.',steps:[
+ ['اكتب بدلالة $k$','$x[k]=\\{3,1,2\\}$ عند $k=0,1,2$'],
+ ['اقلب $h$','$h[-k]$: القيم 1، 2، 3 عند $k=-2,-1,0$'],
+ ['$n=0$: التقابل','بس $k=0$ متقابلة: $3\\times3=9$'],
+ ['زيح يمين ($n=1$)','$h[1-k]$ عند $k=-1,0,1$ بالقيم 1، 2، 3. نضرب المتقابلة: $3\\times2+1\\times3=9$'],
+ ['كمّل الزحف','$n=2$: 11، و$n=3$: 5، و$n=4$: 2'],
+ ['وقّف','$n=5$: ماكو تقابل، فالجمع صفر وانتهينا.']],
+ ans:R`$$y[n]=\{\underline{9},9,11,5,2\}$$`},
+{t:'طريقة الجدول (الأسرع)',src:'Example · المحاضرة',q:'نفس المثال بطريقة الجدول.',steps:[
+ ['ارسم الجدول','$x$ بالصفوف (3، 1، 2) و$h$ بالأعمدة (3، 2، 1).'],
+ ['اضرب','كل خلية = رقم الصف × رقم العمود.'],
+ ['اجمع الأقطار','كل قطر (↙) = عينة من $y$. شوف الألوان:','TABLE']],
+ ans:R`$$y[n]=\{\underline{9},9,11,5,2\}$$`},
+{t:'إشارة تبدي من رقم سالب',src:'تمرين إضافي',q:'أوجد $y=x*h$ إذا $x=\\{1,\\underline{2}\\}$ (يبدي من $n=-1$) و $h=\\{\\underline{1},1,1\\}$',steps:[
+ ['العدد والبداية','$N=2+3-1=4$، والبداية $-1+0=-1$.'],
+ ['الجدول','صف 1: 1، 1، 1. وصف 2: 2، 2، 2.'],
+ ['اجمع الأقطار','$1$، و$1+2=3$، و$1+2=3$، و$2$']],
+ ans:R`$$y[n]=\{1,\underline{3},3,2\}\ \ (n=-1,\dots,2)$$`}],
+sum:['$y[n]=\\sum_k x[k]h[n-k]=x[n]*h[n]$','$N=n_1+n_2-1$، والبداية = بداية $x$ + بداية $h$','البيانية: اقلب $h$، زيح، اضرب واجمع','**الجدول**: اضرب، واجمع الأقطار ↙','Commutative، Associative (series)، Distributive (parallel)','نظام LTI يتحدد بالكامل بـ $h[n]$']},
+/* ================= L6 ================= */
+{n:'محاضرة 6',t:'Fourier Series · Discrete Fourier Transform',ar:'متسلسلة فورير وتحويل فورير المتقطع',yt:'',
+idea:R`
+<h3>1. ليش فورير؟</h3>
+<p>أي إشارة دورية نكدر نكتبها كمجموع موجات cos و sin بترددات مختلفة. فبدل ما نشوف الإشارة بالزمن، نشوفها بالـ <b>ترددات</b>: كل تردد شكد موجود بيها.</p>
+<h3>2. الـ DFT باختصار</h3>
+<p>ناخذ $N$ عينات $x_n$، ونطلّع $N$ أرقام $X_k$. كل $X_k$ يكلك شكد التردد رقم $k$ موجود بالإشارة. و$X_k$ عادةً <b>عدد مركب</b> $A_k+jB_k$، ومقداره $|X_k|$.</p>
+<h3>3. السر اللي يسهّل الحل (N = 4)</h3>
+<table class="ltr"><thead><tr><th>nk mod 4</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody><tr><td>DFT: $e^{-j\pi nk/2}$</td><td>$1$</td><td>$-j$</td><td>$-1$</td><td>$j$</td></tr><tr><td>IDFT: $e^{+j\pi nk/2}$</td><td>$1$</td><td>$j$</td><td>$-1$</td><td>$-j$</td></tr></tbody></table>
+<div class="mem"><b>🧠 احفظها</b>$$X_0=x_0+x_1+x_2+x_3$$$$X_1=x_0-jx_1-x_2+jx_3$$$$X_2=x_0-x_1+x_2-x_3$$$$X_3=x_0+jx_1-x_2-jx_3$$</div>
+<h3>4. حاسبة DFT</h3>
+<p>اكتب العينات وشوف $X(k)$. استخدمها حتى تتأكد من حلك:</p>
+<div class="w" data-w="dft"></div>`,
+laws:[
+{n:'متسلسلة فورير',en:'Fourier series',tex:R`f(t)=\tfrac12a_0+\sum_{k=1}^{\infty}\big(a_k\cos2\pi kt+b_k\sin2\pi kt\big)`,sym:[['$k$','التردد'],['$a_k,b_k$','معاملات']],use:'تعريف نظري.',how:['أي إشارة دورية = مجموع cos و sin']},
+{n:'تحويل فورير المستمر',en:'Continuous FT',tex:R`X(F)=\int_{-\infty}^{\infty}x(t)\,e^{-j2\pi Ft}\,dt`,sym:[['$F$','التردد']],use:'تعريف نظري.',how:[]},
+{n:'تحويل فورير المتقطع',en:'DFT',tex:R`X_k=\sum_{n=0}^{N-1}x_n\,e^{-j2\pi kn/N}`,sym:[['$X_k$','الـ frequency bin رقم $k$'],['$N$','عدد العينات'],['$n$','رقم العينة']],use:'حساب الطيف.',how:['لكل $k$: اضرب كل $x_n$ بـ $e^{-j2\\pi kn/N}$','فك الأس بأويلر لعدد مركب','اجمع الحقيقي ويه الحقيقي، والتخيلي ويه التخيلي']},
+{n:'أويلر',en:"Euler's formula",tex:R`e^{jx}=\cos x+j\sin x`,sym:[['$j$','$\\sqrt{-1}$']],use:'فك كل أس.',how:['$e^{-j\\pi/2}=\\cos(-\\frac\\pi2)+j\\sin(-\\frac\\pi2)=-j$','$e^{-j\\pi}=-1$، و $e^{-j3\\pi/2}=j$']},
+{n:'المقدار',en:'Magnitude',tex:R`X_k=A_k+jB_k\qquad |X_k|=\sqrt{A_k^2+B_k^2}`,sym:[['$A_k$','الجزء الحقيقي'],['$B_k$','الجزء التخيلي']],use:'رسم الطيف.',how:['ربّع الحقيقي والتخيلي، واجمعهن، وخذ الجذر']},
+{n:'التحويل العكسي',en:'Inverse DFT',tex:R`x(n)=\frac1N\sum_{k=0}^{N-1}X(k)\,e^{+j2\pi nk/N}`,sym:[],use:'الرجوع من $X(k)$ لـ $x(n)$.',how:['نفس الـ DFT بس الأس <b>موجب</b>','الدورة: $1\\to j\\to-1\\to-j$','لا تنسى تضرب بـ $\\frac1N$']}],
+ex:[
+{t:'8-point DFT لموجة sine',src:'Example 1 · المحاضرة',q:'موجة sine بتردد 1 Hz وسعة 1، عيناتها بتردد 8 Hz. احسب $X_1$.',fig:'sin8',steps:[
+ ['العينات','$N=8$: $\\{0,\\ 0.707,\\ 1,\\ 0.707,\\ 0,\\ -0.707,\\ -1,\\ -0.707\\}$'],
+ ['قانون $X_1$','$X_1=\\sum_n x_n e^{-j\\pi n/4}$، والزاوية تزيد $\\frac\\pi4$ كل عينة.'],
+ ['الحدود الأولى','$n=1$: $0.707\\,e^{-j\\pi/4}=0.5-0.5j$<br>$n=2$: $1\\cdot e^{-j\\pi/2}=-j$<br>$n=3$: $0.707\\,e^{-j3\\pi/4}=-0.5-0.5j$'],
+ ['الحدود الباقية','$n=5$: $-0.707\\,e^{-j5\\pi/4}=0.5-0.5j$<br>$n=6$: $-1\\cdot e^{-j3\\pi/2}=-j$<br>$n=7$: $-0.707\\,e^{-j7\\pi/4}=-0.5-0.5j$'],
+ ['اجمع','الحقيقي: $0.5-0.5+0.5-0.5=0$<br>التخيلي: $-0.5-1-0.5-0.5-1-0.5=-4$'],
+ ['المقدار','$|X_1|=\\sqrt{0^2+(-4)^2}=4$. وكل الباقي صفر عدا $X_7=4j$.','dft8']],
+ ans:R`$$X_1=-4j,\quad X_7=4j,\quad |X_1|=4$$`},
+{t:'4-point DFT لـ $\\cos\\frac{n\\pi}{4}$',src:'Example 2 · المحاضرة',q:'أوجد الـ 4-point DFT لـ $x(n)=\\cos\\frac{n\\pi}{4}$',steps:[
+ ['احسب العينات','$x(n)=\\{1,\\ 0.707,\\ 0,\\ -0.707\\}$'],
+ ['$X(0)$','المجموع: $1+0.707+0-0.707=1$'],
+ ['$X(1)$','الدورة $1,-j,-1,j$: $1+0.707(-j)+0(-1)-0.707(j)=1-j1.414$'],
+ ['$X(2)$','الدورة $1,-1,1,-1$: $1-0.707+0+0.707=1$'],
+ ['$X(3)$','الدورة $1,j,-1,-j$: $1+0.707(j)+0-0.707(-j)=1+j1.414$']],
+ ans:R`$$X(k)=\{1,\ 1-j1.414,\ 1,\ 1+j1.414\}$$`},
+{t:'Inverse DFT لـ $\\{1,2,3,4\\}$',src:'Example 3 · المحاضرة',q:'أوجد $x(n)$ إذا $X(k)=\\{1,2,3,4\\}$',steps:[
+ ['القانون','$x(n)=\\frac14\\sum_k X(k)e^{+j\\pi nk/2}$، والأس موجب.'],
+ ['$x(0)$','$\\frac14(1+2+3+4)=\\frac{10}{4}=\\frac52$'],
+ ['$x(1)$','الدورة $1,j,-1,-j$: $\\frac14(1+2j-3-4j)=\\frac14(-2-2j)=-\\frac12-\\frac12j$'],
+ ['$x(2)$','الدورة $1,-1,1,-1$: $\\frac14(1-2+3-4)=-\\frac12$'],
+ ['$x(3)$','الدورة $1,-j,-1,j$: $\\frac14(1-2j-3+4j)=\\frac14(-2+2j)=-\\frac12+\\frac12j$']],
+ ans:R`$$x(n)=\{\tfrac52,\ -\tfrac12-\tfrac12j,\ -\tfrac12,\ -\tfrac12+\tfrac12j\}$$`,note:'ملاحظة: بالمحاضرة $x(1)$ مكتوب $\\frac12-\\frac12j$، بس الحساب الصحيح يطلع $-\\frac12-\\frac12j$. تأكد ويه الأستاذة.'}],
+sum:['$X_k=\\sum x_ne^{-j2\\pi kn/N}$','Euler: $e^{jx}=\\cos x+j\\sin x$','4 نقاط (DFT): $1\\to-j\\to-1\\to j$','$X_0$ = مجموع العينات','$|X|=\\sqrt{A^2+B^2}$','IDFT: أس موجب ($1\\to j\\to-1\\to-j$)، وتضرب بـ $\\frac1N$']},
+/* ================= L7 ================= */
+{n:'محاضرة 7',t:'Fast Fourier Transform (FFT)',ar:'تحويل فورير السريع والفراشة',yt:'',
+idea:R`
+<h3>1. شنو الـ FFT؟</h3>
+<p>طريقة <b>سريعة</b> لحساب نفس الـ DFT. بدل ما نحسب كل $X_k$ من الصفر، نقسم العينات لزوجية وفردية، ونحسب بـ <b>فراشات</b> صغيرة (butterfly) ونعيد استخدام النتائج.</p>
+<h3>2. فراشة النقطتين</h3>
+<div class="w" data-w="bf2"></div>
+<h3>3. فراشة الأربع نقاط</h3>
+<ol><li>سوّي فراشتين من نوع 2-point</li><li>رتب المدخلات: $x(0), x(2), x(1), x(3)$ (زوجي بعدين فردي)</li><li>Stage 1 بيها $W_2$، وStage 2 بيها $W_4$. وعلى النص اللي تحت بالمرحلة الثانية نحط $W_4^0$ و$W_4^1$</li></ol>
+<div class="w" data-w="fft"></div>
+<div class="warn"><b>انتبه للرموز</b>بمحاضرة FFT مكتوب $i$، وبمحاضرة DFT مكتوب $j$. الاثنين نفس الشي: $\sqrt{-1}$.</div>`,
+laws:[
+{n:'فراشة النقطتين',en:'2-point butterfly',tex:R`X(0)=x(0)+x(1)\qquad X(1)=x(0)-x(1)`,sym:[['$W_2^0$','$=1$']],use:'FFT لعينتين.',how:['الفوك: اجمع','الجوه: اطرح']},
+{n:'عامل الدوران',en:'Twiddle factor',tex:R`W_N^k=e^{-j2\pi k/N}`,sym:[['$N$','عدد النقاط'],['$k$','الرقم']],use:'الأرقام اللي على أسهم الفراشة.',how:['$W_2^0=1$ ، $W_2^1=-1$','$W_4^0=1$ ، $W_4^1=-j$ ، $W_4^2=-1$ ، $W_4^3=j$','تدور على دائرة الوحدة <b>ويه</b> عقارب الساعة']},
+{n:'ترتيب المدخلات',en:'Input order',tex:R`x(0),\ x(2),\ x(1),\ x(3)`,sym:[],use:'أول خطوة بفراشة 4 نقاط.',how:['$x_{even}=[x_0\\ x_2]$ فوك','$x_{odd}=[x_1\\ x_3]$ جوه']},
+{n:'المرحلة الأولى',en:'Stage 1',tex:R`A=x_0+x_2\quad B=x_0-x_2\quad C=x_1+x_3\quad D=x_1-x_3`,sym:[],use:'النقاط الوسطية.',how:['فراشتين عاديات: جمع وطرح']},
+{n:'المرحلة الثانية',en:'Stage 2',tex:R`X(0)=A+C\quad X(1)=B-jD\quad X(2)=A-C\quad X(3)=B+jD`,sym:[['$-jD$','$W_4^1D$']],use:'الجواب النهائي.',how:['$C$ تنضرب بـ $W_4^0=1$، و$D$ تنضرب بـ $W_4^1=-j$','النص الفوك: جمع، والنص الجوه: طرح']}],
+ex:[
+{t:'FFT لـ $[0\\ 1]$',src:'Example 1 · المحاضرة',q:'أوجد الـ FFT لـ $x(n)=[0\\ \\ 1]$',steps:[
+ ['$X(0)$','$x(0)+x(1)=0+1=1$'],
+ ['$X(1)$','$x(0)-x(1)=0-1=-1$']],
+ ans:R`$$X(k)=[1\ \ -1]$$`},
+{t:'FFT لـ $[2-2i\\ \\ 2]$',src:'Example 2 · المحاضرة',q:'أوجد الـ FFT لـ $x(n)=[2-2i\\ \\ \\ 2]$',steps:[
+ ['$X(0)$','$(2-2i)+2=4-2i$'],
+ ['$X(1)$','$(2-2i)-2=-2i$']],
+ ans:R`$$X(k)=[4-2i\ \ -2i]$$`},
+{t:'FFT لـ $[1\\ 2\\ 3\\ 4]$',src:'Example 3 · المحاضرة',q:'أوجد الـ FFT لـ $x(n)=[1\\ 2\\ 3\\ 4]$ بفراشة 4 نقاط.',steps:[
+ ['رتب المدخلات','$x_{even}=[1\\ 3]$، و$x_{odd}=[2\\ 4]$، فالترتيب: 1، 3، 2، 4'],
+ ['المرحلة الأولى','$A=1+3=4$، و$B=1-3=-2$، و$C=2+4=6$، و$D=2-4=-2$'],
+ ['$X(0)$ و $X(2)$','$X(0)=A+C=10$، و$X(2)=A-C=-2$'],
+ ['$X(1)$','$B-jD=-2-j(-2)=-2+2j$'],
+ ['$X(3)$','$B+jD=-2+j(-2)=-2-2j$','BF1234']],
+ ans:R`$$X(k)=[10,\ -2+2j,\ -2,\ -2-2j]$$`},
+{t:'FFT لـ $[0\\ 0\\ 0\\ 2]$',src:'Example 4 · المحاضرة',q:'أوجد الـ FFT لـ $x(n)=[0\\ 0\\ 0\\ 2]$',steps:[
+ ['رتب','$x_{even}=[0\\ 0]$، و$x_{odd}=[0\\ 2]$'],
+ ['المرحلة الأولى','$A=0$، و$B=0$، و$C=0+2=2$، و$D=0-2=-2$'],
+ ['المرحلة الثانية','$X(0)=0+2=2$، و$X(1)=0-j(-2)=2j$، و$X(2)=0-2=-2$، و$X(3)=0+j(-2)=-2j$']],
+ ans:R`$$X(k)=[2,\ 2i,\ -2,\ -2i]$$`}],
+sum:['2 نقاط: $X(0)=x_0+x_1$، و$X(1)=x_0-x_1$','$W_N^k=e^{-j2\\pi k/N}$، و$W_4^1=-j$','الترتيب: $x(0),x(2),x(1),x(3)$','$A=x_0+x_2$، $B=x_0-x_2$، $C=x_1+x_3$، $D=x_1-x_3$','$X(0)=A+C$، $X(1)=B-jD$، $X(2)=A-C$، $X(3)=B+jD$','$i$ و $j$ نفس الشي']}];
+
+/* ---------- static plots ---------- */
+const EX1=seq([0,1,2,3,2,1],0),EX2=seq([0,1,2,3,3],0);
+const P={
+ even:{nmin:-4,nmax:4,ymin:-1,ymax:4,sigs:[{f:seq([1,2,3,2,1],-2),c:C.c1}],yl:'x[n]'},
+ odd:{nmin:-4,nmax:4,ymin:-3,ymax:3,sigs:[{f:seq([-2,-1,0,1,2],-2),c:C.c2}],yl:'x[n]'},
+ u:{nmin:-5,nmax:6,ymin:-0.4,ymax:1.6,h:170,sigs:[{f:n=>n>=0?1:0,c:C.c1}],yl:'u[n]'},
+ d:{nmin:-5,nmax:6,ymin:-0.4,ymax:1.6,h:170,sigs:[{f:n=>n===0?1:0,c:C.c2}],yl:'δ[n]'},
+ r:{nmin:-4,nmax:7,ymin:-1,ymax:7,h:190,sigs:[{f:n=>n>=0?n:0,c:C.c3}],yl:'r[n]'},
+ e1:{nmin:-2,nmax:2,ymin:-0.5,ymax:7.5,h:170,xl:'t',sigs:[{cf:t=>Math.exp(-t),c:C.c1,glow:1}],yl:'e^{-t}'},
+ e2:{nmin:-2,nmax:2,ymin:-0.5,ymax:7.5,h:170,xl:'t',sigs:[{cf:t=>Math.exp(t),c:C.c2,glow:1}],yl:'e^{t}'},
+ ex1a:{nmin:-3,nmax:9,ymin:-0.5,ymax:3.5,h:170,sigs:[{f:n=>EX1(n-2),c:C.c2,lab:1}],yl:'x[n-2]'},
+ ex1b:{nmin:-8,nmax:3,ymin:-0.5,ymax:3.5,h:170,sigs:[{f:n=>EX1(-n),c:C.c2,lab:1}],yl:'x[-n]'},
+ ex1c:{nmin:-2,nmax:11,ymin:-0.5,ymax:3.5,h:170,sigs:[{f:n=>n%2===0?EX1(n/2):0,c:C.c2,lab:1}],yl:'x[n/2]'},
+ ex2a:{nmin:-2,nmax:8,ymin:-0.5,ymax:3.5,h:170,sigs:[{f:n=>EX2(n-2),c:C.c2,lab:1}],yl:'x[n-2]'},
+ ex2b:{nmin:-2,nmax:4,ymin:-0.5,ymax:3.5,h:170,sigs:[{f:n=>EX2(2*n),c:C.c2,lab:1}],yl:'x[2n]'},
+ ex2c:{nmin:-6,nmax:2,ymin:-0.5,ymax:3.5,h:170,sigs:[{f:n=>EX2(-n),c:C.c2,lab:1}],yl:'x[-n]'},
+ ex2d:{nmin:-4,nmax:4,ymin:-0.5,ymax:3.5,h:170,sigs:[{f:n=>EX2(-n+2),c:C.c2,lab:1}],yl:'x[-n+2]'},
+ dft8:{nmin:0,nmax:7,ymin:0,ymax:5,h:170,xl:'k',sigs:[{f:k=>k===1||k===7?4:0,c:C.c2,lab:1}],yl:'|X_k|'},
+ u2:{nmin:-4,nmax:7,ymin:-0.4,ymax:1.6,h:170,sigs:[{f:n=>n>=2?1:0,c:C.c1}],yl:'x[n]'},
+ d3:{nmin:-5,nmax:5,ymin:-0.5,ymax:3.6,h:170,sigs:[{f:n=>n===-1?3:0,c:C.c1,lab:1}],yl:'x[n]'},
+ ex1x:{nmin:-2,nmax:7,ymin:-0.5,ymax:3.5,h:170,sigs:[{f:EX1,c:C.c1,lab:1}],yl:'x[n]'},
+ ex2x:{nmin:-2,nmax:6,ymin:-0.5,ymax:3.5,h:170,sigs:[{f:EX2,c:C.c1,lab:1}],yl:'x[n]'},
+ cos6:{nmin:-1,nmax:26,ymin:-1.4,ymax:1.4,h:190,sigs:[{cf:t=>Math.cos(Math.PI*t/6),c:C.mut,dash:1,wd:1.4},{f:n=>Math.cos(Math.PI*n/6),c:C.c2,r:4}],mark:[{n:0,c:C.c3},{n:12,c:C.c3},{n:24,c:C.c3}],yl:'cos(πn/6)'},
+ cosn:{nmin:0,nmax:30,ymin:-1.4,ymax:1.4,h:180,sigs:[{f:n=>Math.cos(n),c:C.c2,r:4}],yl:'cos(n)'},
+ alt:{nmin:-1,nmax:10,ymin:-1.5,ymax:1.5,h:170,sigs:[{cf:t=>Math.cos(Math.PI*t),c:C.mut,dash:1,wd:1.4},{f:n=>n>=0?(n%2?-1:1):0,c:C.c2,lab:1}],yl:'(-1)^n'},
+ cxh:{nmin:-2,nmax:5,ymin:-0.5,ymax:3.6,h:170,sigs:[{f:seq([3,1,2],0),c:C.c1,lab:1,dx:-4},{f:seq([3,2,1],0),c:C.c2,lab:1,dx:4,hz:1}],yl:'x[n] (أزرق) · h[n] (وردي)'},
+ sin8:{nmin:-0.5,nmax:7.5,ymin:-1.4,ymax:1.4,h:170,sigs:[{cf:t=>Math.sin(2*Math.PI*t/8),c:C.mut,dash:1,wd:1.4},{f:n=>n>=0&&n<8?r3(Math.sin(2*Math.PI*n/8)):undefined,c:C.c1,lab:1}],yl:'x_n'}
+};
+
+/* ---------- widgets ---------- */
+const W={};
+const BASE={d:{n:'δ',f:m=>m===0?1:0},u:{n:'u',f:m=>m>=0?1:0},r:{n:'r',f:m=>m>=0?m:0}};
+function sigTex(t,k,rev,a){const nm=t==='d'?'\\delta':t;const arg=rev?(k?`-n${k>0?'+':'-'}${Math.abs(k)}`:'-n'):(k?`n${k>0?'-':'+'}${Math.abs(k)}`:'n');return `${a!==1?a:''}${nm}[${arg}]`}
+function sigCases(t,k,rev,a){const A=a!==1?a:'';
+ if(t==='d')return `${sigTex(t,k,rev,a)}=\\begin{cases}${a} & n=${rev?-k:k}\\\\0 & n\\ne ${rev?-k:k}\\end{cases}`;
+ const cond=rev?`n\\le ${-k}`:`n\\ge ${k}`,ncond=rev?`n> ${-k}`:`n< ${k}`;
+ if(t==='u')return `${sigTex(t,k,rev,a)}=\\begin{cases}${a} & ${cond}\\\\0 & ${ncond}\\end{cases}`;
+ const e=rev?(k?`-n${-k>0?'+':'-'}${Math.abs(k)}`:'-n'):(k?`n${k>0?'-':'+'}${Math.abs(k)}`:'n');
+ return `${sigTex(t,k,rev,a)}=\\begin{cases}${A}${A?'(':''}${e}${A?')':''} & ${cond}\\\\0 & ${ncond}\\end{cases}`}
+W.basic=el=>{let t='u',k=0,rev=false,a=1;
+ el.innerHTML=`<div class="pan scr"><div class="chips" data-g="t"><button class="chip on" data-v="u">Unit step u</button><button class="chip" data-v="d">Impulse δ</button><button class="chip" data-v="r">Ramp r</button></div>
+ <div class="knobs"><label class="knob">الإزاحة k = <b data-o="k">0</b><input type="range" min="-4" max="4" value="0" data-i="k"></label><label class="knob">السعة a = <b data-o="a">1</b><input type="range" min="1" max="3" value="1" data-i="a"></label></div>
+ <div class="row"><button class="chip" data-i="rev">↔ اقلبها (n ← −n)</button></div><div class="plot" style="margin-top:10px"></div><div class="eq" data-o="tex"></div></div>`;
+ const pl=$('.plot',el);
+ const up=()=>{const f=n=>a*BASE[t].f(rev?-n-k:n-k);const ym=t==='r'?7:a+0.6;
+  plot(pl,{nmin:-8,nmax:8,ymin:t==='r'?-1:-0.4,ymax:ym,h:200,sigs:[{f,c:C.c1,lab:t!=='r'}],yl:'y[n]'});
+  $('[data-o=tex]',el).innerHTML=tx(sigCases(t,k,rev,a),1);$('[data-o=k]',el).textContent=k;$('[data-o=a]',el).textContent=a};
+ $$('[data-g=t] .chip',el).forEach(b=>b.onclick=()=>{t=b.dataset.v;$$('[data-g=t] .chip',el).forEach(x=>x.classList.toggle('on',x===b));up()});
+ $('[data-i=k]',el).oninput=e=>{k=+e.target.value;up()};$('[data-i=a]',el).oninput=e=>{a=+e.target.value;up()};
+ $('[data-i=rev]',el).onclick=e=>{rev=!rev;e.target.classList.toggle('on',rev);up()};up()};
+
+W.xform=el=>{let op='d',k=2;const x=EX2;
+ const names={d:'x[n−n₀]',a:'x[n+n₀]',r:'x[−n]',rs:'x[−n+n₀]',dn:'x[2n]',up:'x[n/2]',sc:'c·x[n]'};
+ el.innerHTML=`<div class="pan scr"><div class="chips" data-g="op">${Object.keys(names).map(o=>`<button class="chip en ${o===op?'on':''}" data-v="${o}">${names[o]}</button>`).join('')}</div>
+ <label class="knob" data-k>n₀ (أو c) = <b data-o="k">2</b><input type="range" min="1" max="3" value="2" data-i="k"></label>
+ <div class="leg"><span><i style="background:${C.mut}"></i>x[n] الأصلية</span><span><i style="background:${C.c2}"></i>الناتج</span></div>
+ <div class="plot"></div><div class="eq" data-o="tex"></div><div data-o="rule"></div><div class="scroll" data-o="tab"></div></div>`;
+ const pl=$('.plot',el);
+ const up=()=>{const has=['d','a','rs','sc'].includes(op);$('[data-k]',el).style.display=has?'':'none';
+  const kk=op==='sc'?k:k;const y=OPS[op].f(x,kk);
+  plot(pl,{nmin:-8,nmax:10,ymin:-0.5,ymax:op==='sc'?10:3.6,h:210,sigs:[{f:x,c:C.mut,op:.55,hz:1,dx:-3},{f:y,c:C.c2,lab:1,dx:3}],yl:'y[n] = '+OPS[op].tex(kk).replace(/\\,/g,' ')});
+  $('[data-o=tex]',el).innerHTML=tx('y[n]='+OPS[op].tex(kk),1);$('[data-o=k]',el).textContent=kk;
+  $('[data-o=rule]',el).innerHTML='<p>'+mdb(OPS[op].rule(kk))+'</p>';
+  const rows=[];for(let n=-8;n<=10;n++){const v=y(n);if(v)rows.push(`<tr><td>${n}</td><td>${tx(OPS[op].tex(kk).replace(/n/g,`(${n})`).replace('x[','\\,x[').replace(/^\\,/,'')+(op==='up'?'':''),0)}</td><td>${tx(argTex(op,kk,n),0)}</td><td><b>${v}</b></td></tr>`)}
+  $('[data-o=tab]',el).innerHTML=`<table class="ltr"><thead><tr><th>n</th><th>y[n]</th><th>argument</th><th>value</th></tr></thead><tbody>${rows.join('')}</tbody></table>`};
+ $$('[data-g=op] .chip',el).forEach(b=>b.onclick=()=>{op=b.dataset.v;$$('[data-g=op] .chip',el).forEach(q=>q.classList.toggle('on',q===b));up()});
+ $('[data-i=k]',el).oninput=e=>{k=+e.target.value;up()};up()};
+
+function scope(el,small){let A=1,F=3,th=0,Fs=small?12:20,t0=0,run=!small,last=0;
+ el.innerHTML=`<div class="scr scope"><div class="plot"></div>
+ <div class="rd"><span>F = <b data-r="F"></b> Hz</span><span>F<sub>s</sub> = <b data-r="Fs"></b> Hz</span><span>f = F/F<sub>s</sub> = <b data-r="f"></b></span><span>ω = 2πf = <b data-r="w"></b> rad/sample</span><span>T<sub>p</sub> = 1/F = <b data-r="T"></b> s</span></div>
+ <div class="leg"><span><i style="background:${C.c1}"></i>x<sub>a</sub>(t) المستمرة</span><span><i style="background:${C.c2}"></i>x[n] العينات</span><span data-r="al"><i style="background:${C.c3}"></i>الموجة اللي تبين من العينات</span></div>
+ <div class="knobs"><label class="knob">السعة A = <b data-o="A">1</b><input type="range" min="0.4" max="2" step="0.1" value="1" data-i="A"></label>
+ <label class="knob">التردد F = <b data-o="F">3</b> Hz<input type="range" min="1" max="12" step="1" value="3" data-i="F"></label>
+ <label class="knob">الطور θ = <b data-o="th">0</b> rad<input type="range" min="0" max="6.28" step="0.01" value="0" data-i="th"></label>
+ <label class="knob">تردد العينات Fs = <b data-o="Fs">${Fs}</b> Hz<input type="range" min="2" max="40" step="1" value="${Fs}" data-i="Fs"></label></div>
+ <div class="status" data-r="st"></div><div class="row"><button class="btn ghost" data-i="run">${run?'⏸ إيقاف الحركة':'▶ تشغيل الحركة'}</button></div></div>`;
+ const pl=$('.plot',el),g=s=>$(`[data-${s}]`,el);
+ const draw=()=>{const fa=F-Fs*Math.round(F/Fs),alias=Fs<2*F;
+  plot(pl,{nmin:0,nmax:1,ymin:-2.3,ymax:2.3,h:small?220:280,xl:'t (s)',yl:'',sigs:[
+   {cf:t=>A*Math.cos(2*Math.PI*F*(t+t0)+th),c:C.c1,glow:1,wd:2.4},
+   ...(alias?[{cf:t=>A*Math.cos(2*Math.PI*fa*(t+t0)+th),c:C.c3,dash:1,wd:2}]:[])]});
+  const svg=pl.querySelector('svg');if(svg){const gm=geo(pl);let s='';const n0=Math.ceil(t0*Fs);for(let n=n0;(n/Fs)-t0<=1.0001;n++){const t=n/Fs-t0,v=A*Math.cos(2*Math.PI*F*n/Fs+th);s+=`<line x1="${gm.X(t)}" x2="${gm.X(t)}" y1="${gm.Y(0)}" y2="${gm.Y(v)}" stroke="${C.c2}" stroke-width="2"/><circle cx="${gm.X(t)}" cy="${gm.Y(v)}" r="4.2" fill="${C.c2}"/>`}
+   svg.insertAdjacentHTML('beforeend',s)}
+  g('r=F').textContent=F;g('r=Fs').textContent=Fs;g('r=f').textContent=r3(F/Fs);g('r=w').textContent=r3(2*Math.PI*F/Fs);g('r=T').textContent=r3(1/F);
+  g('r=al').style.visibility=alias?'visible':'hidden';
+  const st=g('r=st');st.className='status '+(alias?'bad':'ok');
+  st.innerHTML=alias?`⚠ Aliasing! F<sub>s</sub> = ${Fs} أقل من 2F = ${2*F}، فالعينات تبين كأنها موجة تردّدها ${Math.abs(r3(fa))} Hz`:`✓ F<sub>s</sub> ≥ 2F: العينات تمثل الموجة صح، و f = ${r3(F/Fs)} ضمن المدى −½ ≤ f ≤ ½`};
+ const set=(k,v)=>{({A:()=>A=v,F:()=>F=v,th:()=>th=v,Fs:()=>Fs=v})[k]();g('o='+k).textContent=v;draw()};
+ $$('[data-i]',el).forEach(i=>{if(i.type==='range')i.oninput=()=>set(i.dataset.i,+i.value)});
+ const rb=g('i=run');rb.onclick=()=>{run=!run;rb.textContent=run?'⏸ إيقاف الحركة':'▶ تشغيل الحركة';if(run)requestAnimationFrame(loop)};
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){run=false;rb.textContent='▶ تشغيل الحركة'}
+ function loop(ts){if(!run||!document.body.contains(el))return;if(ts-last>45){t0+=0.004;last=ts;draw()}requestAnimationFrame(loop)}
+ draw();if(run)requestAnimationFrame(loop)}
+W.sine=el=>scope(el,true);
+
+function convAt(x,sx,h,sh,n){let s=0,terms=[];for(let i=0;i<x.length;i++){const k=sx+i,j=n-k-sh;if(j>=0&&j<h.length){s+=x[i]*h[j];terms.push([x[i],h[j],k,n-k])}}return {s,terms}}
+W.conv=el=>{let x=[3,1,2],sx=0,h=[3,2,1],sh=0,n=0,timer=null;
+ el.innerHTML=`<div class="pan scr"><div class="row"><label class="knob">x[n] = <input class="in" data-i="x" value="3,1,2"></label><label class="knob">تبدي من n = <input class="in" data-i="sx" value="0" style="width:70px"></label>
+ <label class="knob">h[n] = <input class="in" data-i="h" value="3,2,1"></label><label class="knob">تبدي من n = <input class="in" data-i="sh" value="0" style="width:70px"></label></div>
+ <label class="knob" style="margin-top:10px">n = <b data-o="n">0</b><input type="range" data-i="n"></label>
+ <div class="row"><button class="btn" data-i="play">▶ شغّل</button></div>
+ <div class="leg"><span><i style="background:${C.c1}"></i>x[k]</span><span><i style="background:${C.c2}"></i>h[n−k] (مقلوبة ومزاحة)</span></div>
+ <div class="plot" data-p="a"></div><div class="fb neu" data-o="sum"></div>
+ <div class="leg"><span><i style="background:${C.c3}"></i>y[n] لحد هسه</span></div><div class="plot" data-p="b"></div></div>`;
+ const rg=$('[data-i=n]',el);
+ const lims=()=>{const a=sx+sh,b=sx+sh+x.length+h.length-2;return [a,b]};
+ const up=()=>{const [a,b]=lims();rg.min=a-1;rg.max=b+1;n=Math.max(a-1,Math.min(b+1,n));rg.value=n;$('[data-o=n]',el).textContent=n;
+  const kmin=Math.min(sx,n-sh-h.length+1,-2)-1,kmax=Math.max(sx+x.length,n-sh,4)+1;
+  const ym=Math.max(...x,...h,1)+1;
+  plot($('[data-p=a]',el),{nmin:kmin,nmax:kmax,ymin:-0.5,ymax:ym,h:190,xl:'k',sigs:[{f:seq(x,sx),c:C.c1,lab:1,dx:-3},{f:k=>{const j=n-k-sh;return j>=0&&j<h.length?h[j]:0},c:C.c2,lab:1,dx:3,hz:1}],yl:''});
+  const r=convAt(x,sx,h,sh,n);
+  $('[data-o=sum]',el).innerHTML=tx(`y[${n}]=\\sum_k x[k]h[${n}-k]=`+(r.terms.length?r.terms.map(t=>`${t[0]}\\times${t[1]}`).join('+'):'0')+`=${r.s}`,0);
+  const ys=[];for(let m=a;m<=b;m++)ys.push(convAt(x,sx,h,sh,m).s);const yM=Math.max(...ys,1)+2;
+  plot($('[data-p=b]',el),{nmin:Math.min(a,0)-1,nmax:b+2,ymin:-0.5,ymax:yM,h:180,sigs:[{f:m=>m>=a&&m<=Math.min(n,b)?ys[m-a]:(m>=a&&m<=b?undefined:0),c:C.c3,lab:1}],mark:[{n,c:C.c2}],yl:'y[n]'})};
+ const read=()=>{const xx=plist($('[data-i=x]',el).value),hh=plist($('[data-i=h]',el).value),a=pnum($('[data-i=sx]',el).value),b=pnum($('[data-i=sh]',el).value);
+  if(xx.length&&xx.length<=6&&!xx.some(isNaN))x=xx;if(hh.length&&hh.length<=6&&!hh.some(isNaN))h=hh;if(!isNaN(a))sx=Math.round(a);if(!isNaN(b))sh=Math.round(b);n=lims()[0];up()};
+ $$('input.in',el).forEach(i=>i.onchange=read);
+ rg.oninput=()=>{n=+rg.value;up()};
+ $('[data-i=play]',el).onclick=e=>{if(timer){clearInterval(timer);timer=null;e.target.textContent='▶ شغّل';return}
+  n=lims()[0]-1;up();e.target.textContent='⏸ وقّف';timer=setInterval(()=>{if(!document.body.contains(el)){clearInterval(timer);return}n++;if(n>lims()[1]+1){clearInterval(timer);timer=null;e.target.textContent='▶ شغّل';return}up()},1100)};
+ up()};
+
+const DIAG=['#1f4f57','#4a2a52','#4b4a1f','#1f4a35','#55302a','#2b3a5c','#4d2a3a','#2f4f2a'];
+function tableLookup(x,h,sx,sh){const N=x.length+h.length-1;let s=`<div class="scroll"><table class="grid-tl"><tr><th>x \\ h</th>${h.map(v=>`<th style="color:${C.c2}">${v}</th>`).join('')}</tr>`;
+ x.forEach((xv,i)=>{s+=`<tr><th style="color:${C.c1}">${xv}</th>${h.map((hv,j)=>`<td style="background:${DIAG[(i+j)%DIAG.length]}">${r3(xv*hv)}</td>`).join('')}</tr>`});s+='</table></div><div class="row" style="justify-content:center;direction:ltr">';
+ for(let m=0;m<N;m++){let v=0;x.forEach((xv,i)=>h.forEach((hv,j)=>{if(i+j===m)v+=xv*hv}));s+=`<span class="mono" style="background:${DIAG[m%DIAG.length]};padding:4px 10px;border-radius:8px">y(${sx+sh+m}) = ${r3(v)}</span>`}
+ return s+'</div>'}
+W.table=el=>{el.innerHTML=`<div class="pan">${tableLookup([3,1,2],[3,2,1],0,0)}<p class="cap">كل لون = قطر واحد = عينة وحدة من y[n]</p></div>`};
+
+function dft(x,inv){const N=x.length;return Array.from({length:N},(_,k)=>{let z=cx(0,0);for(let n=0;n<N;n++){const a=(inv?1:-1)*2*Math.PI*k*n/N;z=cadd(z,cmul(x[n].re!==undefined?x[n]:cx(x[n]),cx(Math.cos(a),Math.sin(a))))}return inv?cx(z.re/N,z.im/N):z})}
+W.dft=el=>{el.innerHTML=`<div class="pan scr"><div class="row"><label class="knob">x(n) = <input class="in" data-i="x" value="1, 0.707, 0, -0.707" style="width:260px"></label><button class="chip" data-i="inv">IDFT بدلها</button></div><div class="scroll" data-o="t"></div><div class="plot"></div></div>`;
+ let inv=false;const up=()=>{const raw=$('[data-i=x]',el).value.split(/[,،]+/).map(s=>pcx(s.trim()));if(!raw.length||raw.some(v=>!v)||raw.length>8){$('[data-o=t]',el).innerHTML='<p class="muted">اكتب لحد 8 قيم بينها فوارز، مثل: 1, 2, 3, 4 أو 1-2j</p>';return}
+  const X=dft(raw,inv);$('[data-o=t]',el).innerHTML=`<table class="ltr"><thead><tr><th>${inv?'n':'k'}</th><th>${inv?'x(n)':'X(k)'}</th><th>|·|</th></tr></thead><tbody>${X.map((z,k)=>`<tr><td>${k}</td><td class="mono">${fc(z)}</td><td class="mono">${r3(Math.hypot(z.re,z.im))}</td></tr>`).join('')}</tbody></table>`;
+  const mg=X.map(z=>Math.hypot(z.re,z.im));plot($('.plot',el),{nmin:-0.5,nmax:X.length-0.5,ymin:0,ymax:Math.max(...mg,1)*1.25,h:170,xl:inv?'n':'k',sigs:[{f:k=>k>=0&&k<X.length?r3(mg[k]):undefined,c:C.c2,lab:1}],yl:inv?'|x(n)|':'|X(k)|'})};
+ $('[data-i=x]',el).oninput=up;$('[data-i=inv]',el).onclick=e=>{inv=!inv;e.target.classList.toggle('on',inv);up()};up()};
+
+function bflySVG(v,two){const lab=s=>s==null?'?':s;
+ if(two){const w=540,h=170;return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:100%;height:auto" font-family="JetBrains Mono" font-size="16">
+ ${arrowDefs()}<g stroke="${C.c1}" stroke-width="2.2" fill="none"><path d="M90 45H330M90 125H330M170 45L300 125M170 125L300 45" marker-end="url(#ar)"/></g>
+ <text x="80" y="50" fill="#e3eef0" text-anchor="end">x(0)</text><text x="80" y="130" fill="#e3eef0" text-anchor="end">x(1)</text>
+ <text x="345" y="50" fill="${C.c3}">X(0) = x(0)+x(1)</text><text x="345" y="130" fill="${C.c3}">X(1) = x(0)−x(1)</text>
+ <text x="110" y="115" fill="${C.c4}">W₂⁰</text><text x="240" y="152" fill="${C.c2}">−1</text></svg>`}
+ const w=640,h=320,Y=[50,120,190,260],xs=[{x:'x(0)',v:v.x[0]},{x:'x(2)',v:v.x[2]},{x:'x(1)',v:v.x[1]},{x:'x(3)',v:v.x[3]}];
+ let s=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:none" font-family="JetBrains Mono" font-size="14.5">${arrowDefs()}<g stroke="${C.c1}" stroke-width="2" fill="none" marker-end="url(#ar)">`;
+ for(const y of Y)s+=`<path d="M120 ${y}H280"/><path d="M350 ${y}H500"/>`;
+ s+=`<path d="M175 ${Y[0]}L275 ${Y[1]}"/><path d="M175 ${Y[1]}L275 ${Y[0]}"/><path d="M175 ${Y[2]}L275 ${Y[3]}"/><path d="M175 ${Y[3]}L275 ${Y[2]}"/>`;
+ s+=`<path d="M380 ${Y[0]}L495 ${Y[2]}"/><path d="M380 ${Y[2]}L495 ${Y[0]}"/><path d="M380 ${Y[1]}L495 ${Y[3]}"/><path d="M380 ${Y[3]}L495 ${Y[1]}"/></g>`;
+ xs.forEach((q,i)=>s+=`<text x="112" y="${Y[i]+5}" fill="#e3eef0" text-anchor="end">${q.x}=${lab(q.v)}</text>`);
+ ['A','B','C','D'].forEach((k,i)=>s+=`<text x="315" y="${Y[i]-9}" fill="${C.c2}" text-anchor="middle">${k}=${lab(v[k])}</text>`);
+ s+=`<text x="140" y="${Y[1]-8}" fill="${C.c4}">W₂⁰</text><text x="140" y="${Y[3]-8}" fill="${C.c4}">W₂⁰</text><text x="230" y="${Y[1]+20}" fill="${C.c2}">−1</text><text x="230" y="${Y[3]+20}" fill="${C.c2}">−1</text>`;
+ s+=`<text x="356" y="${Y[2]-8}" fill="${C.c4}">W₄⁰=1</text><text x="356" y="${Y[3]-8}" fill="${C.c4}">W₄¹=−j</text><text x="465" y="${Y[2]+20}" fill="${C.c2}">−1</text><text x="465" y="${Y[3]+20}" fill="${C.c2}">−1</text>`;
+ [0,1,2,3].forEach(i=>s+=`<text x="510" y="${Y[i]+5}" fill="${C.c3}">X(${i})=${lab(v.X?v.X[i]:null)}</text>`);
+ s+=`<text x="225" y="${h-6}" fill="#8fa9ad" text-anchor="middle" font-family="Cairo">Stage 1</text><text x="440" y="${h-6}" fill="#8fa9ad" text-anchor="middle" font-family="Cairo">Stage 2</text></svg>`;return s}
+const arrowDefs=()=>`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.c1}"/></marker></defs>`;
+function fft4(x){const z=x.map(v=>v.re!==undefined?v:cx(v));const A=cadd(z[0],z[2]),B=csub(z[0],z[2]),Cc=cadd(z[1],z[3]),D=csub(z[1],z[3]);const jD=cmul(cx(0,-1),D);return {A,B,C:Cc,D,X:[cadd(A,Cc),cadd(B,jD),csub(A,Cc),csub(B,jD)]}}
+W.bf2=el=>{el.innerHTML=`<div class="pan scr scroll" style="text-align:center">${bflySVG({},true)}</div>`};
+W.fft=el=>{el.innerHTML=`<div class="pan scr"><div class="row"><label class="knob">x(n) = <input class="in" data-i="x" value="1, 2, 3, 4" style="width:220px"></label></div><div class="scroll" data-o="b"></div><div data-o="t"></div></div>`;
+ const up=()=>{const v=$('[data-i=x]',el).value.split(/[,،]+/).map(s=>pcx(s.trim()));if(v.length!==4||v.some(q=>!q)){$('[data-o=t]',el).innerHTML='<p class="muted">اكتب 4 قيم بالضبط</p>';return}
+  const r=fft4(v);$('[data-o=b]',el).innerHTML=bflySVG({x:v.map(fc),A:fc(r.A),B:fc(r.B),C:fc(r.C),D:fc(r.D),X:r.X.map(fc)});
+  $('[data-o=t]',el).innerHTML=`<p class="en mono">X(k) = [ ${r.X.map(fc).join(' ,  ')} ]</p>`};
+ $('[data-i=x]',el).oninput=up;up()};
+
+/* ---------- formulas ---------- */
+const F=[
+[1,'Unit step','دالة الخطوة',R`u[n]=\begin{cases}0 & n<0\\1 & n\ge0\end{cases}`,'سؤال "اكتب الدالة الرياضية للرسم" إذا كانت الإشارة صفر ثم واحد'],
+[1,'Unit impulse','النبضة',R`\delta[n]=\begin{cases}0 & n\ne0\\1 & n=0\end{cases}`,'عينة وحدة بس عند الصفر'],
+[1,'Unit ramp','المنحدر',R`r[n]=\begin{cases}n & n\ge0\\0 & n<0\end{cases}`,'تزيد خطياً من الصفر'],
+[1,'Exponential','الأسية',R`x(t)=e^{\sigma t}\quad \sigma<0:\text{decay},\ \sigma>0:\text{growth}`,'تحديد تناقص أو تزايد'],
+[1,'Periodic','الدورية',R`x(t+T_0)=x(t)\qquad x[n+N_0]=x[n]`,'تعريف الإشارة الدورية'],
+[1,'Even / Odd','زوجية وفردية',R`\text{Even: }x(-t)=x(t)\qquad \text{Odd: }x(t)=-x(-t),\ x(0)=0`,'تصنيف التناظر'],
+[2,'Time shift','الإزاحة',R`x[n-n_0]:\text{ delay (right)}\qquad x[n+n_0]:\text{ advance (left)}`,'أسئلة الرسم'],
+[2,'Reversal & scaling','الانعكاس والتحجيم',R`x[-n]\qquad x[kn]:\text{ down}\qquad x[n/k]:\text{ up}\qquad c\,x[n]`,'أسئلة الرسم'],
+[2,'Energy','الطاقة',R`E=\int_{-\infty}^{\infty}|x(t)|^2dt`,'أول خطوة بسؤال energy أو power'],
+[2,'Power','القدرة',R`P=\lim_{T\to\infty}\frac1T\int_{-T/2}^{T/2}|x(t)|^2dt`,'إذا الطاقة طلعت ∞'],
+[2,'Classification','التصنيف',R`\text{Energy: }0<E<\infty,\ P=0\qquad \text{Power: }0<P<\infty,\ E=\infty`,'الجواب النهائي لسؤال الطاقة'],
+[2,'Rectangular pulse','النبضة المستطيلة',R`E=A^2T`,'نبضة سعتها A وعرضها T'],
+[2,'Decaying exponential','الأسية المتناقصة',R`x(t)=e^{-at}u(t)\Rightarrow E=\frac{1}{2a}`,'a > 0'],
+[3,'CT sinusoid','الجيبية المستمرة',R`x_a(t)=A\cos(\Omega t+\theta),\ \Omega=2\pi F,\ T_p=\frac1F`,'دورة الإشارة المستمرة'],
+[3,'DT sinusoid','الجيبية المتقطعة',R`x(n)=A\cos(\omega n+\theta),\ \omega=2\pi f`,'تحديد f'],
+[3,'DT periodicity','دورية المتقطعة',R`f_0=\frac{k}{N}\ \text{(rational, lowest terms)}\Rightarrow N`,'هل الإشارة المتقطعة دورية؟'],
+[3,'DT frequency range','مدى التردد',R`-\pi\le\omega\le\pi\quad -\tfrac12\le f\le\tfrac12\quad \omega_{max}=\pi\Rightarrow(-1)^n`,'أعلى تردد'],
+[4,'Linearity','الخطية',R`T\{\alpha_1x_1+\alpha_2x_2\}=\alpha_1y_1+\alpha_2y_2`,'فحص Linear'],
+[4,'Time invariance','عدم التغير بالزمن',R`x[n-n_0]\to y_1[n]\overset{?}{=}y[n-n_0]`,'فحص TI'],
+[4,'BIBO stability','الاستقرار',R`|x[n]|\le B\Rightarrow|y[n]|\le B'`,'فحص Stable'],
+[5,'Convolution sum','الالتفاف',R`y[n]=\sum_{k=-\infty}^{\infty}x[k]h[n-k]=x[n]*h[n]`,'إيجاد خرج نظام LTI'],
+[5,'Output length','طول الناتج',R`N=n_1+n_2-1`,'أول خطوة بالـ convolution'],
+[5,'Convolution integral','التكامل',R`y(t)=\int_{-\infty}^{\infty}x(\tau)h(t-\tau)d\tau`,'الحالة المستمرة'],
+[5,'Properties','الخصائص',R`x*h=h*x\quad (x*h)*g=x*(h*g)\quad x*(h+g)=x*h+x*g`,'Commutative, Associative, Distributive'],
+[6,'Fourier series','متسلسلة فورير',R`f(t)=\tfrac12a_0+\sum_{k=1}^{\infty}(a_k\cos2\pi kt+b_k\sin2\pi kt)`,''],
+[6,'DFT','تحويل فورير المتقطع',R`X_k=\sum_{n=0}^{N-1}x_n e^{-j2\pi kn/N}`,'حساب الطيف'],
+[6,'IDFT','العكسي',R`x(n)=\frac1N\sum_{k=0}^{N-1}X(k)e^{+j2\pi nk/N}`,'الرجوع من X(k)'],
+[6,'Euler','أويلر',R`e^{jx}=\cos x+j\sin x`,'فك كل حد'],
+[6,'Magnitude','المقدار',R`|X_k|=\sqrt{A_k^2+B_k^2}`,'رسم الطيف'],
+[7,'Twiddle factor','عامل الدوران',R`W_N^k=e^{-j2\pi k/N}\quad W_2^0=1,\ W_4^1=-j`,'الفراشة'],
+[7,'2-point butterfly','فراشة نقطتين',R`X(0)=x_0+x_1\qquad X(1)=x_0-x_1`,''],
+[7,'4-point FFT','فراشة 4 نقاط',R`X(0)=A+C,\ X(1)=B-jD,\ X(2)=A-C,\ X(3)=B+jD`,'A=x₀+x₂، B=x₀−x₂، C=x₁+x₃، D=x₁−x₃']];
+
+/* ---------- concept bank ---------- */
+const Q=[];const M=(l,q,o,e)=>Q.push({l,t:'mcq',q,o,e}),T=(l,q,a,e)=>Q.push({l,t:'tf',q,a,e});
+M(1,'A system that removes high-frequency content from a signal is a:',['Lowpass filter','Highpass filter','ADC','DAC'],'الـ lowpass يمرر الواطي ويشيل العالي.');
+M(1,'Which block samples and converts the band-limited signal to a digital signal?',['ADC','DAC','Reconstruction filter','Analog filter'],'ADC = Analog to Digital.');
+M(1,'Why is an analog filter applied before sampling?',['To attenuate aliasing distortion','To convert the signal to digital','To smooth the DAC output','To quantize the signal'],'يحدد التردد حتى يقل الـ aliasing.');
+M(1,'The output of the DAC is:',['Continuous in time and discrete in amplitude','Discrete in time and continuous in amplitude','Discrete in time and amplitude','A random signal'],'من المحاضرة حرفياً.');
+M(1,'A signal that is discrete, quantized and constant between adjacent instants is:',['Digital','Analog','Random','Odd'],'تعريف الـ Digital signal.');
+M(1,'If only statistical properties of a signal are known, it is:',['Random (stochastic)','Deterministic','Periodic','Even'],'');
+M(1,'A signal is odd if:',['$x(t)=-x(-t)$','$x(-t)=x(t)$','$x(t+T_0)=x(t)$','$x(0)=1$'],'');
+T(1,'An odd signal is always zero at $n=0$.',true,'$x(0)=-x(0)\\Rightarrow x(0)=0$');
+M(1,'$\\delta[n]$ equals:',['1 at $n=0$ and 0 elsewhere','1 for $n\\ge0$','$n$ for $n\\ge0$','$+\\infty$ at $n=0$'],'الـ $+\\infty$ لـ $\\delta(t)$ المستمرة.');
+M(1,'$x(t)=e^{\\sigma t}$ with $\\sigma<0$ is:',['Exponential decay','Exponential growth','Unit step','Unit ramp'],'');
+T(1,'$u[n]=1$ for $n<0$.',false,'$u[n]=0$ لـ $n<0$');
+M(1,'Analyzing ECG signals is a DSP application in:',['Medical systems','Communications','Audio processing','Control systems'],'');
+M(2,'$x[n-2]$ is $x[n]$:',['Delayed (shifted right) by 2','Advanced (shifted left) by 2','Reversed','Down-sampled'],'ناقص ← يمين.');
+M(2,'$x[n+3]$ is $x[n]$:',['Advanced (shifted left) by 3','Delayed (shifted right) by 3','Reversed','Up-sampled'],'زائد ← يسار.');
+M(2,'$x[2n]$ is called:',['Down-sampling','Up-sampling','Time reversal','Amplitude scaling'],'$x(kn)$ = down-sampling.');
+M(2,'$x[n/2]$ is called:',['Up-sampling','Down-sampling','Time shift','Amplitude scaling'],'$x(n/k)$ = up-sampling.');
+M(2,'A signal with $0<E<\\infty$ and $P=0$ is:',['An energy signal','A power signal','Neither','Always periodic'],'');
+M(2,'A signal with $0<P<\\infty$ and $E=\\infty$ is:',['A power signal','An energy signal','Neither','Odd'],'');
+M(2,'The energy of $x(t)=e^{-t}u(t)$ is:',['$\\frac12$','$1$','$2$','$\\infty$'],'$\\int_0^\\infty e^{-2t}dt=\\frac12$');
+M(2,'The energy of a rectangular pulse of amplitude $A$ and width $T$ is:',['$A^2T$','$AT$','$A^2/T$','$2AT$'],'');
+M(2,'$x(t)=t\\,u(t)$ is:',['Neither energy nor power','An energy signal','A power signal','Periodic'],'E = ∞ و P = ∞.');
+T(2,'A periodic signal is often a power signal.',true,'');
+T(2,'A non-periodic signal is often a power signal.',false,'غالباً energy signal.');
+M(3,'In $x_a(t)=A\\cos(\\Omega t+\\theta)$, $\\Omega$ is measured in:',['rad/s','Hz','rad/sample','cycles/sample'],'');
+M(3,'The relation between $\\Omega$ and $F$ is:',['$\\Omega=2\\pi F$','$\\Omega=F/2\\pi$','$\\Omega=\\pi F$','$\\Omega=1/F$'],'');
+M(3,'The fundamental period of $x(t)=\\cos(t+\\pi/4)$ is:',['$2\\pi$','$\\pi/4$','$1$','$\\pi$'],'$\\Omega=1$، $F=1/2\\pi$، $T_p=2\\pi$');
+M(3,'In a discrete-time sinusoid, $\\omega$ is measured in:',['rad/sample','rad/s','Hz','seconds'],'');
+M(3,'The fundamental period of $x(n)=\\cos(\\pi n/6)$ is:',['$N=12$','$N=6$','$N=3$','Not periodic'],'$f=1/12$');
+M(3,'$x(n)=\\cos(n)$ is:',['Not periodic','Periodic with $N=2\\pi$','Periodic with $N=1$','Periodic with $N=6$'],'$f=1/2\\pi$ غير نسبي.');
+M(3,'A discrete-time sinusoid is periodic only if $f$ is:',['Rational','Irrational','Greater than 1/2','Zero'],'');
+M(3,'The highest frequency of a discrete-time sinusoid is:',['$\\omega=\\pi$, i.e. $(-1)^n$','$\\omega=2\\pi$','$\\omega=\\infty$','$\\omega=0$'],'');
+M(3,'If $f=31/60$, the fundamental period is:',['$N=60$','$N=31$','$N=2$','$N=30$'],'');
+T(3,'A continuous-time sinusoid is always periodic.',true,'');
+T(3,'Discrete-time sinusoids whose frequencies differ by $2\\pi$ are identical (aliases).',true,'');
+M(4,'$y(t)=a\\,x(t)$ with $|a|>1$ is called:',['An amplifier','An attenuator','A predictor','An integrator'],'$|a|<1$ attenuator، و $a<0$ inverting.');
+M(4,'$y(t)=x(t-T)$ with $T<0$ is called:',['A predictor system','A delay system','A differentiator','An amplifier'],'$T>0$ delay، و $T<0$ predictor.');
+M(4,'The output of System 1 is the input to System 2. This is:',['Series (cascade)','Parallel','Feedback','Summing'],'');
+M(4,'The same input is applied to Systems 1 and 2. This is:',['Parallel','Cascade','Feedback','Multiplier'],'');
+M(4,'The output of System 2 is fed back and added to the input. This is:',['Feedback','Parallel','Cascade','Difference'],'');
+M(4,'$y[n]=\\alpha x[n]+\\beta x[n+1]$ is:',['Non-causal','Memoryless','Unstable','Non-linear'],'يعتمد على $x[n+1]$ يعني المستقبل.');
+M(4,'A linear system satisfies:',['Additivity and homogeneity','Only additivity','BIBO stability','Causality'],'');
+M(4,'BIBO stable means:',['Every bounded input gives a bounded output','The output is always zero','No future inputs are used','Shifted input gives shifted output'],'');
+M(4,'$y[n]=n\\,x[n]$ is:',['Time-varying','Time-invariant','Non-causal','Non-linear'],'');
+M(4,'$y(t)=x(t)\\cos\\omega_c t$ is NOT:',['Time-invariant','Memoryless','Causal','Linear'],'');
+T(4,'$y=Sx$ means multiplying $S$ by $x$.',false,'معناها النظام S يشتغل على x.');
+T(4,'$y[n]=e^{x[n]}$ is a stable system.',true,'');
+T(4,'The accumulator $y[n]=\\sum_{k=-\\infty}^{n}x[k]$ is stable.',false,'$u[n]\\to(n+1)u[n]$ تكبر.');
+M(5,'The convolution sum is:',['$y[n]=\\sum_k x[k]h[n-k]$','$y[n]=\\sum_k x[k]h[k]$','$y[n]=x[n]h[n]$','$y[n]=\\sum_k x[n]h[n]$'],'');
+M(5,'If $x$ has 3 samples and $h$ has 4 samples, $y=x*h$ has:',['6 samples','7 samples','12 samples','3 samples'],'$3+4-1=6$');
+M(5,'An LTI system is completely characterized by:',['Its impulse response $h[n]$','Its step input','Its output energy','Its sampling rate'],'');
+M(5,'For $x=\\{\\underline{3},1,2\\}$ and $h=\\{\\underline{3},2,1\\}$, $y[2]=$',['11','9','5','2'],'$3\\times1+1\\times2+2\\times3=11$');
+M(5,'$x*h=h*x$ is the property of:',['Commutativity','Associativity','Distributivity','Linearity'],'');
+M(5,'$(x*h)*g=x*(h*g)$ is the property of:',['Associativity','Commutativity','Distributivity','Causality'],'');
+M(5,'$x*(h+g)=x*h+x*g$ is the property of:',['Distributivity','Associativity','Commutativity','Stability'],'');
+M(5,'In the graphical method, $h[k]$ is first:',['Folded (flipped) about $k=0$','Squared','Down-sampled','Differentiated'],'');
+M(5,'If $x$ starts at $n_1$ and $h$ starts at $n_2$, a good starting $n$ is:',['$n_1+n_2$','$n_1-n_2$','$0$','$n_1n_2$'],'');
+T(5,'Associativity means that systems in series can be reordered.',true,'');
+M(6,'The DFT is:',['$X_k=\\sum_{n=0}^{N-1}x_ne^{-j2\\pi kn/N}$','$X_k=\\sum_{n=0}^{N}x_ne^{+j2\\pi kn}$','$X_k=\\int x(t)dt$','$X_k=x_k$'],'');
+M(6,'Euler\'s formula: $e^{jx}=$',['$\\cos x+j\\sin x$','$\\cos x-j\\sin x$','$\\sin x+j\\cos x$','$1+jx$'],'');
+M(6,'The magnitude of $X_k=A_k+jB_k$ is:',['$\\sqrt{A_k^2+B_k^2}$','$A_k+B_k$','$A_k^2+B_k^2$','$A_k/B_k$'],'');
+M(6,'A 1 Hz sine sampled at 8 Hz gives $X_1=$',['$-4j$','$4j$','$4$','$0$'],'');
+M(6,'$e^{-j\\pi/2}=$',['$-j$','$j$','$-1$','$1$'],'$\\cos(-\\pi/2)+j\\sin(-\\pi/2)=-j$');
+M(6,'$e^{-j\\pi}=$',['$-1$','$1$','$j$','$-j$'],'');
+M(6,'The IDFT uses:',['$\\frac1N$ and a positive exponent','No factor and a negative exponent','$N$ and a negative exponent','$\\frac12$ only'],'');
+M(6,'IDFT of $X(k)=\\{1,2,3,4\\}$: $x(0)=$',['$\\frac52$','$10$','$1$','$\\frac12$'],'$\\frac14(1+2+3+4)$');
+T(6,'The DFT output $X_k$ is generally a complex number.',true,'');
+M(7,'2-point butterfly: $X(1)=$',['$x(0)-x(1)$','$x(0)+x(1)$','$x(1)-x(0)$','$x(0)x(1)$'],'');
+M(7,'$W_2^0=$',['$1$','$-1$','$j$','$-j$'],'');
+M(7,'$W_4^1=$',['$-j$','$j$','$-1$','$1$'],'$e^{-j2\\pi/4}=-j$');
+M(7,'The input order of a 4-point FFT butterfly is:',['$x(0),x(2),x(1),x(3)$','$x(0),x(1),x(2),x(3)$','$x(3),x(2),x(1),x(0)$','$x(0),x(1),x(3),x(2)$'],'زوجي بعدين فردي.');
+M(7,'FFT of $x(n)=[0\\ 1]$ is:',['$[1\\ -1]$','$[1\\ 1]$','$[-1\\ 1]$','$[0\\ 1]$'],'');
+M(7,'FFT of $x(n)=[1\\ 2\\ 3\\ 4]$: $X(0)=$',['$10$','$-2$','$4$','$6$'],'');
+M(7,'Stage 2 of a 4-point FFT uses twiddle factors with base:',['$W_4$','$W_2$','$W_8$','$W_1$'],'');
+T(7,'For $x=[1\\ 2\\ 3\\ 4]$, $x_{even}(n)=[1\\ 3]$.',true,'');
+const hid=s=>{let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))|0;return 'q'+(x>>>0).toString(36)};
+Q.forEach(q=>q.id=hid(q.q));
+
+/* ---------- system bank ---------- */
+const PROPS=[['mem','Memoryless'],['cau','Causal'],['lin','Linear'],['ti','Time-invariant'],['st','Stable']];
+const SYS=[
+{t:'y[n]=x[n-1]',a:[0,1,1,1,1],w:['يعتمد على $x[n-1]$ (الماضي)','ما بيه قيم مستقبلية','$\\alpha_1x_1[n-1]+\\alpha_2x_2[n-1]=\\alpha_1y_1+\\alpha_2y_2$','$y_1[n]=x[n-1-n_0]=y[n-n_0]$','$|y[n]|=|x[n-1]|\\le B$']},
+{t:'y[n]=n\\,x[n]',a:[1,1,1,0,0],w:['يعتمد على $x[n]$ بس','لا مستقبل','$n(\\alpha_1x_1+\\alpha_2x_2)=\\alpha_1y_1+\\alpha_2y_2$','$y_1[n]=n\\,x[n-n_0]\\ne(n-n_0)x[n-n_0]=y[n-n_0]$','$x[n]=1\\Rightarrow y[n]=n\\to\\infty$']},
+{t:'y[n]=x[n+1]',a:[0,0,1,1,1],w:['يعتمد على $x[n+1]$','$x[n+1]$ قيمة مستقبلية','إزاحة خطية','$y_1[n]=x[n+1-n_0]=y[n-n_0]$','نفس قيم الدخل']},
+{t:'y[n]=x^2[n]',a:[1,1,0,1,1],w:['نفس اللحظة','لا مستقبل','$(x_1+x_2)^2\\ne x_1^2+x_2^2$','$y_1[n]=x^2[n-n_0]=y[n-n_0]$','$|x|\\le B\\Rightarrow|y|\\le B^2$']},
+{t:'y[n]=e^{x[n]}',a:[1,1,0,1,1],w:['نفس اللحظة','لا مستقبل','$e^{x_1+x_2}\\ne e^{x_1}+e^{x_2}$','ما بيه $n$ صريح','$e^{-B}<y<e^{B}$ (مثال المحاضرة)']},
+{t:'y[n]=2x[n]+3',a:[1,1,0,1,1],w:['نفس اللحظة','لا مستقبل','الثابت 3 يخرّب الـ homogeneity: لما $x=0$ يطلع $y=3\\ne0$','ما بيه $n$ صريح','$|y|\\le 2B+3$']},
+{t:'y[n]=x[-n]',a:[0,0,1,0,1],w:['$y[1]=x[-1]$ مو نفس اللحظة','$y[-1]=x[1]$ مستقبل','انعكاس خطي','$y_1[n]=x[-n-n_0]$ بس $y[n-n_0]=x[-n+n_0]$','نفس قيم الدخل']},
+{t:'y(t)=x(t)\\cos\\omega_ct',a:[1,1,1,0,1],w:['يعتمد على $x(t)$ الحالي','لا مستقبل','$[\\alpha_1x_1+\\alpha_2x_2]\\cos\\omega_ct=\\alpha_1y_1+\\alpha_2y_2$','$x(t-t_0)\\cos\\omega_ct\\ne x(t-t_0)\\cos\\omega_c(t-t_0)$','$|\\cos|\\le1\\Rightarrow|y|\\le|x|$']},
+{t:'y[n]=x[2n]',a:[0,0,1,0,1],w:['$y[1]=x[2]$','$y[1]=x[2]$ مستقبل','خطي','$y_1[n]=x[2n-n_0]\\ne x[2(n-n_0)]$','نفس قيم الدخل']},
+{t:'y[n]=\\sum_{k=-\\infty}^{n}x[k]',a:[0,1,1,1,0],w:['يجمع كل الماضي','لحد $n$ بس','الجمع خطي','الإزاحة تمشي ويه الجمع','$u[n]\\to(n+1)u[n]\\to\\infty$']},
+{t:'y[n]=\\alpha x[n]+\\beta x[n-1]',a:[0,1,1,1,1],w:['يعتمد على $x[n-1]$','الماضي بس','مجموع خطي','معاملات ثابتة','محدود']},
+{t:'y[n]=\\alpha x[n]+\\beta x[n+1]',a:[0,0,1,1,1],w:['يعتمد على $x[n+1]$','$x[n+1]$ مستقبل','مجموع خطي','معاملات ثابتة','محدود']},
+{t:'y(t)=a\\,x(t)',a:[1,1,1,1,1],w:['نفس اللحظة','لا مستقبل','خطي','معامل ثابت','$|y|\\le|a|B$']},
+{t:'y(t)=x(t-T),\\ T>0',a:[0,1,1,1,1],w:['يعتمد على الماضي','delay يعني ماضي','خطي','إزاحة ثابتة','محدود']}];
+
+/* ---------- graph -> formula ---------- */
+function g2f(){const t=pick(['d','u','u','r','rev','rect','ad']);const k=pick([-3,-2,-1,1,2,3]);let f,tex,dist;
+ if(t==='d'){f=n=>n===k?1:0;tex=sigCases('d',k,false,1);dist=[sigCases('d',-k,false,1),sigCases('u',k,false,1),sigCases('d',0,false,1)]}
+ else if(t==='ad'){const a=pick([2,3]);f=n=>n===k?a:0;tex=sigCases('d',k,false,a);dist=[sigCases('d',k,false,1),sigCases('d',-k,false,a),sigCases('u',k,false,a)]}
+ else if(t==='u'){f=n=>n>=k?1:0;tex=sigCases('u',k,false,1);dist=[sigCases('u',-k,false,1),sigCases('u',k,true,1),sigCases('d',k,false,1)]}
+ else if(t==='rev'){const kk=pick([0,1,2,-1]);f=n=>-n-kk>=0?1:0;tex=sigCases('u',kk,true,1);dist=[sigCases('u',kk,false,1),sigCases('u',-kk,true,1),sigCases('u',-kk,false,1)]}
+ else if(t==='r'){const kk=pick([0,1,2,-1]);f=n=>n-kk>=0?n-kk:0;tex=sigCases('r',kk,false,1);dist=[sigCases('r',-kk,false,1),sigCases('u',kk,false,1),sigCases('r',kk+1,false,1)]}
+ else{const L=pick([3,4]),s=pick([0,1,-1]);f=n=>n>=s&&n<s+L?1:0;const T=a=>`u[n${a>0?'-':'+'}${Math.abs(a)}]`.replace('[n+0]','[n]').replace('[n-0]','[n]');
+  tex=`x[n]=${T(s)}-${T(s+L)}=\\begin{cases}1 & ${s}\\le n\\le ${s+L-1}\\\\0 & \\text{otherwise}\\end{cases}`;
+  dist=[`x[n]=${T(s)}+${T(s+L)}`,`x[n]=${T(s)}-${T(s+L-1)}=\\begin{cases}1 & ${s}\\le n\\le ${s+L-2}\\\\0 & \\text{otherwise}\\end{cases}`,`x[n]=${T(s+L)}-${T(s)}`]}
+ const ym=Math.max(...Array.from({length:17},(_,i)=>f(i-8)));
+ return {f,tex,opts:shuf([tex,...dist.filter(d=>d!==tex).slice(0,3)]),o:{nmin:-7,nmax:7,ymin:-0.5,ymax:Math.max(1.6,Math.min(8,ym+0.6)),h:190,sigs:[{f,c:C.c1,lab:ym<=3}],yl:'x[n]'}}}
+
+/* ---------- draw task ---------- */
+function drawTask(){const vals=Array.from({length:5},()=>rnd(0,3));if(vals.filter(Boolean).length<3){vals[1]=2;vals[2]=3;vals[3]=1}
+ const s=pick([0,0,1]),x=seq(vals,s),op=pick(['d','a','r','rs','dn','up','d','rs']),k=['d','a','rs'].includes(op)?rnd(1,3):2,y=OPS[op].f(x,k);
+ return {x,op,k,y,tex:OPS[op].tex(k)}}
+function drawCheck(y,ed,nmin,nmax){let ok=0,tot=0;const bad=[];for(let n=nmin;n<=nmax;n++){const a=y(n),b=ed[n]||0;if(a||b){tot++;if(a===b)ok++;else bad.push(n)}}return {ok,tot,bad}}
+function drawExplain(t){const rows=[];for(let n=-9;n<=11;n++){const v=t.y(n);if(v)rows.push(`<tr><td>${n}</td><td>${tx(argTex(t.op,t.k,n),0)}</td><td><b>${v}</b></td></tr>`)}
+ return `<p>${mdb(OPS[t.op].rule(t.k))}</p><p>بالتعويض: نحسب الشي اللي داخل القوس لكل $n$، وناخذ قيمة $x$ عنده:</p><div class="scroll"><table class="ltr"><thead><tr><th>n</th><th>argument</th><th>${tx(t.tex,0)}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`}
+
+/* ---------- step solver ---------- */
+function stepper(box,title,steps,opts={}){let i=0,clean=0;
+ box.innerHTML=`<div class="prob">${mdb(title)}</div>${opts.fig?'<div class="w" data-fig></div>':''}<ol class="steps"></ol><div data-done></div>`;
+ if(opts.fig)opts.fig($('[data-fig]',box),-1);
+ const ol=$('ol',box);
+ const next=()=>{if(i>=steps.length){$('[data-done]',box).innerHTML=`<div class="fb ok"><b>✓ خلصت المسألة!</b> ${clean} من ${steps.length} خطوات صح من أول محاولة.</div>`;S.solved++;save();opts.after&&opts.after($('[data-done]',box));return}
+  const s=steps[i],li=document.createElement('li');let tries=0,used=false;
+  const inp=s.t==='yn'?`<div class="yn"><button class="btn ghost" data-v="1">نعم ✓</button><button class="btn ghost" data-v="0">لا ✗</button></div>`:s.t==='ch'?`<div class="opts">${s.o.map((o,j)=>`<button class="opt" data-v="${j}">${md(o)}</button>`).join('')}</div>`:`<input class="in" placeholder="${s.t==='cplx'?'مثلاً 1-2j':s.t==='list'?'مثلاً 1, 3, 2, 4':'الجواب'}" autocomplete="off" spellcheck="false"><button class="btn" data-a="chk">تحقق</button>`;
+  li.innerHTML=`<div>${mdb(s.p)}</div><div class="row">${inp}<button class="btn ghost" data-a="hint">💡 تلميح</button><button class="btn ghost" data-a="show">اظهر الخطوة</button></div><div class="fb" data-fb></div>`;
+  ol.append(li);const fb=$('[data-fb]',li);
+  const finish=(ok,shown)=>{li.classList.add('done');$$('button,input',li).forEach(b=>b.disabled=true);if(ok&&!tries&&!used)clean++;
+   fb.className='fb '+(shown?'neu':'ok');fb.innerHTML=(shown?`<b>الجواب: <span class="mono">${esc(s.show)}</span></b><br>`:'<b>✓ صح</b> ')+(s.why?mdb(s.why):'');s.on&&s.on();i++;opts.fig&&opts.fig($('[data-fig]',box),i);next()};
+  const test=v=>{const ok=s.t==='num'?near(pnum(v),s.a,s.tol||0.011):s.t==='cplx'?cnear(pcx(v),s.a):s.t==='list'?(()=>{const l=plist(v);return l.length===s.a.length&&l.every((q,j)=>near(q,s.a[j]))})():String(v)===String(s.a);
+   if(ok)finish(true);else{tries++;fb.className='fb bad';fb.innerHTML='✗ مو صح، جرب مرة ثانية أو اضغط 💡 تلميح'}};
+  const input=$('input',li);if(input){$('[data-a=chk]',li).onclick=()=>input.value.trim()&&test(input.value);input.onkeydown=e=>{if(e.key==='Enter'&&input.value.trim())test(input.value)};setTimeout(()=>input.focus({preventScroll:true}),40)}
+  $$('.yn button,.opts .opt',li).forEach(b=>b.onclick=()=>{const ok=String(b.dataset.v)===String(s.a);b.classList.add(ok?'ok':'bad');if(ok)finish(true);else{tries++;fb.className='fb bad';fb.innerHTML='✗ مو صح، فكّر مرة ثانية'}});
+  $('[data-a=hint]',li).onclick=()=>{used=true;fb.className='fb neu';fb.innerHTML='💡 '+mdb(s.hint||'راجع القانون')};
+  $('[data-a=show]',li).onclick=()=>finish(false,true)};
+ next()}
+
+const GEN={
+conv:{n:'Convolution',f(){const nx=rnd(2,3),nh=rnd(2,3),x=Array.from({length:nx},()=>rnd(1,3)),h=Array.from({length:nh},()=>rnd(1,3)),sx=pick([0,0,-1]),sh=pick([0,0,1]);
+ const N=nx+nh-1,sy=sx+sh,ys=Array.from({length:N},(_,i)=>convAt(x,sx,h,sh,sy+i));
+ const sq=(a,s)=>`\\{${a.map((v,i)=>i===-s?`\\underline{${v}}`:v).join(',')}\\}`;
+ const steps=[{p:'كم عدد عينات الناتج $N$؟',t:'num',a:N,show:N,hint:'$N=n_1+n_2-1$',why:`$N=${nx}+${nh}-1=${N}$`},
+  {p:'من أي $n$ يبدي $y[n]$؟',t:'num',a:sy,show:sy,hint:'بداية $x$ + بداية $h$',why:`$${sx}+${sh}=${sy}$`},
+  ...ys.map((r,i)=>({p:`احسب $y[${sy+i}]$`,t:'num',a:r.s,show:r.s,hint:`$y[${sy+i}]=\\sum_k x[k]h[${sy+i}-k]$: اضرب ${r.terms.map(t=>`$x[${t[2]}]\\,h[${t[3]}]$`).join(' + ')}`,why:`$y[${sy+i}]=${r.terms.map(t=>`${t[0]}\\times${t[1]}`).join('+')}=${r.s}$`}))];
+ return {title:`أوجد $y[n]=x[n]*h[n]$ إذا $x[n]=${sq(x,sx)}$، و $h[n]=${sq(h,sh)}$ (الرقم اللي تحته خط هو $n=0$${sx>0||sh>0?'':''})${sh===1?'، و $h$ تبدي من $n=1$':''}`,steps,
+  fig:(el,i)=>{if(i===-1){el.innerHTML='<div class="g2"><div class="plot" data-a></div><div class="plot" data-b></div></div>';const ym=Math.max(...x,...h)+1;plot($('[data-a]',el),{nmin:-3,nmax:5,ymin:-0.5,ymax:ym,h:150,sigs:[{f:seq(x,sx),c:C.c1,lab:1}],yl:'x[n]'});plot($('[data-b]',el),{nmin:-3,nmax:5,ymin:-0.5,ymax:ym,h:150,sigs:[{f:seq(h,sh),c:C.c2,lab:1}],yl:'h[n]'})}},
+  after:el=>{const d=document.createElement('div');el.append(d);d.innerHTML=`<div class="plot"></div><div class="eq">${tx(`y[n]=\\{${ys.map((r,i)=>sy+i===0?`\\underline{${r.s}}`:r.s).join(',')}\\}`,1)}</div><p class="muted">نفس الحل بطريقة الجدول:</p>${tableLookup(x,h,sx,sh)}`;plot($('.plot',d),{nmin:sy-2,nmax:sy+N+1,ymin:-0.5,ymax:Math.max(...ys.map(r=>r.s))+2,h:180,sigs:[{f:seq(ys.map(r=>r.s),sy),c:C.c3,lab:1}],yl:'y[n]'})}}}},
+dft:{n:'DFT (4 نقاط)',f(){let x;do{x=Array.from({length:4},()=>rnd(-2,3))}while(x.every(v=>v===0));const X=dft(x),W=['1','(-j)','(-1)','(j)'];
+ const term=k=>x.map((v,n)=>`${v}${W[(n*k)%4]}`).join('+').replace(/\+-/g,'-');
+ return {title:`أوجد الـ 4-point DFT للإشارة $x(n)=\\{${x.join(',')}\\}$`,steps:[
+  {p:'أول شي: شكد تساوي $e^{-j\\pi/2}$؟',t:'cplx',a:cx(0,-1),show:'-j',hint:'$e^{jx}=\\cos x+j\\sin x$ و $x=-\\pi/2$',why:'$\\cos(-\\frac{\\pi}{2})+j\\sin(-\\frac{\\pi}{2})=0-j$، فالدورة $1\\to -j\\to -1\\to j$'},
+  ...[0,1,2,3].map(k=>({p:`احسب $X(${k})$`,t:'cplx',a:X[k],show:fc(X[k]),hint:k===0?'$X(0)$ = مجموع كل العينات':`$X(${k})=\\sum_n x(n)e^{-j\\pi nk/2}=${term(k)}$`,why:`$X(${k})=${term(k)}=${fc(X[k])}$`})),
+  {p:'احسب المقدار $|X(1)|$',t:'num',a:Math.hypot(X[1].re,X[1].im),show:r3(Math.hypot(X[1].re,X[1].im)),tol:0.02,hint:'$|X|=\\sqrt{A^2+B^2}$',why:`$\\sqrt{(${r3(X[1].re)})^2+(${r3(X[1].im)})^2}=${r3(Math.hypot(X[1].re,X[1].im))}$`}],
+  after:el=>{const d=document.createElement('div');el.append(d);d.innerHTML=`<div class="eq">${tx(`X(k)=\\{${X.map(fc).join(',\\ ')}\\}`,1)}</div><div class="plot"></div>`;const mg=X.map(z=>r3(Math.hypot(z.re,z.im)));plot($('.plot',d),{nmin:-0.5,nmax:3.5,ymin:0,ymax:Math.max(...mg,1)*1.3,h:160,xl:'k',sigs:[{f:k=>k>=0&&k<4?mg[k]:undefined,c:C.c2,lab:1}],yl:'|X(k)|'})}}}},
+idft:{n:'IDFT',f(){let X;do{X=Array.from({length:4},()=>rnd(0,4))}while(X.every(v=>v===0));const x=dft(X,true),W=['1','(j)','(-1)','(-j)'];
+ const term=n=>X.map((v,k)=>`${v}${W[(n*k)%4]}`).join('+');
+ return {title:`أوجد الـ Inverse DFT لـ $X(k)=\\{${X.join(',')}\\}$`,steps:[
+  {p:'بالـ IDFT، الأس موجب. شكد تساوي $e^{+j\\pi/2}$؟',t:'cplx',a:cx(0,1),show:'j',hint:'$\\cos\\frac{\\pi}{2}+j\\sin\\frac{\\pi}{2}$',why:'الدورة هنا $1\\to j\\to -1\\to -j$'},
+  ...[0,1,2,3].map(n=>({p:`احسب $x(${n})$`,t:'cplx',a:x[n],show:fc(x[n]),hint:`$x(${n})=\\frac14\\big(${term(n)}\\big)$`,why:`$x(${n})=\\frac14(${term(n)})=${fc(x[n])}$`}))]}}},
+fft:{n:'FFT (فراشة)',f(){let x;do{x=Array.from({length:4},()=>rnd(-2,4))}while(x.every(v=>v===0));const r=fft4(x);const known={x:x.map(String)};
+ const S2=[['A','A=x_0+x_2',r.A],['B','B=x_0-x_2',r.B],['C','C=x_1+x_3',r.C],['D','D=x_1-x_3',r.D]];
+ const steps=[{p:'رتّب المدخلات حسب ترتيب الفراشة (اكتب القيم بالترتيب)',t:'list',a:[x[0],x[2],x[1],x[3]],show:[x[0],x[2],x[1],x[3]].join(', '),hint:'$x(0), x(2), x(1), x(3)$، يعني الزوجي أول',why:`$[${x[0]}\\ ${x[2]}\\ ${x[1]}\\ ${x[3]}]$`},
+  ...S2.map(([k,f,v])=>({p:`المرحلة الأولى: $${f}$`,t:'num',a:v.re,show:fc(v),hint:`$${f}$`,why:`$${k}=${fc(v)}$`,on:()=>known[k]=fc(v)})),
+  {p:'شكد يساوي $W_4^1$؟',t:'cplx',a:cx(0,-1),show:'-j',hint:'$W_N^k=e^{-j2\\pi k/N}$',why:'$e^{-j\\pi/2}=-j$'},
+  ...[['X(0)=A+C'],['X(1)=B-jD'],['X(2)=A-C'],['X(3)=B+jD']].map(([f],i)=>({p:`المرحلة الثانية: $${f}$`,t:'cplx',a:r.X[i],show:fc(r.X[i]),hint:`$${f}$ بالأرقام: A=${fc(r.A)}، B=${fc(r.B)}، C=${fc(r.C)}، D=${fc(r.D)}`,why:`$${f.split('=')[0]}=${fc(r.X[i])}$`,on:()=>{known.X=known.X||[null,null,null,null];known.X[i]=fc(r.X[i])}}))];
+ return {title:`أوجد الـ FFT للإشارة $x(n)=[${x.join('\\ \\ ')}]$ باستخدام فراشة 4 نقاط`,steps,fig:el=>{el.innerHTML=`<div class="pan scr scroll">${bflySVG(known)}</div>`}}}},
+perd:{n:'دورية الإشارة المتقطعة',f(){if(Math.random()<0.22){const a=pick([1,2,3]);return {title:`هل $x(n)=\\cos(${a===1?'':a}n)$ دورية؟ وإذا دورية شكد $N$؟`,steps:[
+  {p:'احسب $f=\\frac{\\omega}{2\\pi}$',t:'num',a:a/(2*Math.PI),show:`${a}/(2π) ≈ ${r3(a/(2*Math.PI))}`,tol:0.01,hint:`$\\omega=${a}$`,why:`$f=\\frac{${a}}{2\\pi}$`},
+  {p:'هل $f$ عدد نسبي (rational)؟',t:'yn',a:0,show:'لا',hint:'هل يتشطب $\\pi$؟',why:'ما يتشطب $\\pi$، فـ $f$ غير نسبي، والإشارة <b>غير دورية</b>، مثل مثال $\\cos(n)$ بالمحاضرة.'}]}}
+ const [p,q]=pick([[1,6],[1,4],[2,5],[3,8],[1,3],[2,3],[3,4],[1,5],[3,10],[5,6]]);const g=gcd(p,2*q),k=p/g,N=2*q/g;
+ return {title:`هل $x(n)=\\cos\\big(\\frac{${p===1?'':p}\\pi n}{${q}}\\big)$ دورية؟ وإذا دورية شكد الدورة الأساسية $N$؟`,steps:[
+  {p:'شكد $\\omega$ (معامل $n$)؟',t:'num',a:p*Math.PI/q,show:`${p}π/${q}`,hint:'اكتب مثلاً pi/6 أو π/6',why:`$\\omega=\\frac{${p}\\pi}{${q}}$`},
+  {p:'احسب $f=\\frac{\\omega}{2\\pi}$ (اكتبه ككسر)',t:'num',a:p/(2*q),show:`${k}/${N}`,hint:'اقسم $\\omega$ على $2\\pi$، والـ $\\pi$ يتشطب',why:`$f=\\frac{${p}}{${2*q}}=\\frac{${k}}{${N}}$`},
+  {p:'هل $f$ عدد نسبي؟',t:'yn',a:1,show:'نعم',hint:'كسر بين عددين صحيحين؟',why:'نعم نسبي، فالإشارة دورية'},
+  {p:'الدورة الأساسية $N$ = ؟',t:'num',a:N,show:N,hint:'المقام بعد التبسيط لأبسط صورة',why:`$f=\\frac{${k}}{${N}}\\Rightarrow N=${N}$`}]}}},
+perc:{n:'دورة الإشارة المستمرة',f(){const o=pick([[1,'',1],[2,'2',2],[4,'4',4],[Math.PI,'\\pi',Math.PI],[2*Math.PI,'2\\pi',2*Math.PI],[4*Math.PI,'4\\pi',4*Math.PI],[10*Math.PI,'10\\pi',10*Math.PI]]);const W=o[2],Fq=W/(2*Math.PI),Tp=1/Fq,th=pick(['\\frac{\\pi}{4}','\\frac{\\pi}{3}','\\frac{\\pi}{2}']);
+ return {title:`أوجد الدورة الأساسية للإشارة $x(t)=\\cos(${o[1]}t+${th})$`,steps:[
+  {p:'شكد $\\Omega$؟',t:'num',a:W,show:o[1]||'1',hint:'معامل $t$',why:`$\\Omega=${o[1]||1}$`},
+  {p:'احسب $F=\\frac{\\Omega}{2\\pi}$',t:'num',a:Fq,show:r3(Fq),hint:'$\\Omega=2\\pi F$',why:`$F=\\frac{${o[1]||1}}{2\\pi}=${r3(Fq)}$`},
+  {p:'احسب $T_p=\\frac1F$ (تكدر تكتب π)',t:'num',a:Tp,show:r3(Tp),hint:'$T_p=1/F$',why:`$T_p=${r3(Tp)}$`+(W<4?` (يعني $\\frac{2\\pi}{${o[1]||1}}$)`:'')}]}}},
+energy:{n:'الطاقة والقدرة',f(){const t=pick(['rect','exp','cls','cls']);
+ if(t==='rect'){const A=rnd(1,5),T=rnd(1,6);return {title:`أوجد طاقة نبضة مستطيلة $x(t)=${A}$ لـ $-\\frac{${T}}{2}<t<\\frac{${T}}{2}$ (وصفر غيرها)`,steps:[
+  {p:'شكد $|x(t)|^2$ داخل النبضة؟',t:'num',a:A*A,show:A*A,hint:'$|A|^2$',why:`$${A}^2=${A*A}$`},
+  {p:'احسب $E=\\int_{-T/2}^{T/2}|x(t)|^2dt$',t:'num',a:A*A*T,show:A*A*T,hint:'$E=A^2T$',why:`$E=${A*A}\\times${T}=${A*A*T}$`},
+  {p:'هل هي Energy signal؟',t:'yn',a:1,show:'نعم',hint:'$0<E<\\infty$؟',why:'الطاقة محدودة و $P=0$'}]}}
+ if(t==='exp'){const a=rnd(1,5);return {title:`هل $x(t)=e^{-${a===1?'':a}t}u(t)$ إشارة طاقة أو قدرة؟ واحسب طاقتها`,steps:[
+  {p:'اكتب $|x(t)|^2$ لـ $t\\ge0$: شكد معامل الأس؟ $e^{-?t}$',t:'num',a:2*a,show:2*a,hint:'$(e^{-at})^2=e^{-2at}$',why:`$e^{-${2*a}t}$`},
+  {p:'احسب $E=\\int_0^\\infty e^{-'+2*a+'t}dt$ (تكدر تكتب كسر)',t:'num',a:1/(2*a),show:`1/${2*a}`,hint:'$E=\\frac{1}{2a}$',why:`$E=\\frac{1}{${2*a}}$`},
+  {p:'التصنيف؟',t:'ch',o:['Energy signal','Power signal','Neither'],a:0,show:'Energy signal',hint:'$E$ محدودة؟',why:'$0<E<\\infty$ و $P=0$'}]}}
+ const c=pick([['x(t)=t\\,u(t)',2,'$E=\\infty$ و $P=\\infty$ (حل الواجب)'],['x(t)=u(t)',1,'$E=\\infty$ بس $P=\\frac12$ محدودة'],['x(t)=A\\cos(\\Omega t)',1,'دورية، فهي غالباً power: $E=\\infty$ و $P$ محدودة'],['x(t)=e^{-2t}u(t)',0,'$E=\\frac14$']]);
+ return {title:`صنّف الإشارة $${c[0]}$`,steps:[{p:'Energy أو Power أو Neither؟',t:'ch',o:['Energy signal','Power signal','Neither'],a:c[1],show:['Energy','Power','Neither'][c[1]],hint:'احسب $E$ أول، وإذا طلعت $\\infty$ احسب $P$',why:c[2]}]}}},
+sys:{n:'خصائص النظام',f(){const s=pick(SYS);return {title:`حدد خصائص النظام: $$${s.t}$$`,steps:PROPS.map(([k,n],i)=>({p:`هل النظام <b class="t">${n}</b>؟`,t:'yn',a:s.a[i],show:s.a[i]?'نعم':'لا',hint:{mem:'هل الخرج يعتمد بس على الدخل بنفس اللحظة؟',cau:'هل بيه قيمة مستقبلية مثل $x[n+1]$؟',lin:'جرّب $\\alpha_1x_1+\\alpha_2x_2$',ti:'قارن $T\\{x[n-n_0]\\}$ ويه $y[n-n_0]$',st:'إذا الدخل محدود، هل الخرج محدود؟'}[k],why:s.w[i]}))}}}
+};
+
+/* ---------- exam ---------- */
+function mcqHTML(q,id){const o=shuf(q.t==='tf'?['True','False']:q.o);return {html:`<div class="q">${md(q.q)}</div><div class="opts">${o.map(v=>`<button class="opt" data-q="${id}" data-v="${esc(v)}">${md(v)}</button>`).join('')}</div>`,ans:q.t==='tf'?(q.a?'True':'False'):q.o[0]}}
+
+/* ---------- views ---------- */
+const ICON={practice:'<path d="M4 20h5v-5h5v-5h5V5"/>',home:'<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',lessons:'<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>',formulas:'<path d="M18 5H6l6 7-6 7h12"/>',lab:'<circle cx="12" cy="12" r="7"/><path d="M12 12l3-4"/>',steps:'<path d="M4 20h5v-5h5v-5h5V5"/>',draw:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',exam:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'};
+const NAV=[['home','الرئيسية'],['lessons','المحاضرات'],['formulas','القوانين'],['practice','تمرّن'],['exam','الامتحان']];
+$('#rail').innerHTML=NAV.map(([k,n])=>`<a class="ch" href="#${k==='practice'?'steps':k}" data-v="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${n}<i></i></a>`).join('');
+function prog(){$('#prog').innerHTML=`<span>دروس <b>${Object.keys(S.done).length}/7</b></span><span>مسائل محلولة <b>${S.solved}</b></span><span>أعلى درجة <b>${S.best==null?'—':S.best+'/10'}</b></span>`}
+const app=$('#app');
+const foot=`<footer class="collab"><div class="logos"><img src="logo-white.png" alt="Team Eagles"><span class="x">×</span><img src="dante-iq.jpg" alt="Dante IQ" class="dl"></div><div><b>بالتعاون بين فريق Team Eagles والمهندس محمد وسام خضير</b><br><span class="en">Team Eagles × Dante IQ · Digital Signal Processing · 3rd year</span></div></footer>`;
+const collabCard=`<div class="pan cc"><img src="dante-iq.jpg" alt="Dante IQ"><div><h3 style="margin:0 0 4px">تعاون مشترك 🤝</h3><p style="margin:0">هذا الموقع ثمرة تعاون بين فريق <b>Team Eagles</b> و<b>المهندس محمد وسام خضير</b> (Dante IQ)، هدفنا نسهّل مادة DSP على كل طلاب المرحلة الثالثة، شرحاً وتمريناً وامتحاناً.</p></div></div>`;
+function mount(root){$$('[data-p]',root).forEach(el=>{if(P[el.dataset.p])plot(el,P[el.dataset.p])});$$('[data-w]',root).forEach(el=>W[el.dataset.w]&&W[el.dataset.w](el))}
+
+function figHTML(k){if(k==='TABLE')return `<div class="pan">${tableLookup([3,1,2],[3,2,1],0,0)}</div>`;if(k==='BF1234'){const r=fft4([1,2,3,4]);return `<div class="scroll">${bflySVG({x:['1','2','3','4'],A:fc(r.A),B:fc(r.B),C:fc(r.C),D:fc(r.D),X:r.X.map(fc)})}</div>`}return `<div class="plot" data-p="${k}"></div>`}
+function lawCard(x,k){return `<div class="law"><div class="lh"><span class="k">${k+1}</span><div><b>${esc(x.n)}</b> <span class="en muted">${esc(x.en)}</span></div></div><div class="eq">${tx(x.tex,1)}</div>
+ ${x.sym.length?`<div class="lsym"><b>الرموز:</b>${x.sym.map(([s,m])=>`<span>${md(s)} : ${mdb(m)}</span>`).join('')}</div>`:''}
+ <div class="luse"><b>متى أستخدمه؟</b> ${mdb(x.use)}</div>
+ ${x.how.length?`<div class="lhow"><b>شلون أطبّقه:</b><ol>${x.how.map(h=>`<li>${mdb(h)}</li>`).join('')}</ol></div>`:''}
+ ${x.note?`<div class="warn"><b>انتبه</b>${mdb(x.note)}</div>`:''}</div>`}
+function exCard(x,k){return `<div class="exc"><div class="exh"><span class="badge">مثال ${k+1}</span><span class="muted">${esc(x.src)}</span></div><h3>${mdb(x.t)}</h3><div class="xq">${mdb(x.q)}</div>${x.fig?`<div class="plot" data-p="${x.fig}"></div>`:''}
+ <p class="tryit">✍️ حاول تحلها بنفسك أول، وبعدين افتح الخطوات وحدة وحدة.</p>
+ <ol class="xsteps">${x.steps.map(s=>`<li hidden><b>${mdb(s[0])}</b><div>${mdb(s[1])}</div>${s[2]?figHTML(s[2]):''}</li>`).join('')}</ol>
+ <div class="xans" hidden><b>✅ الجواب النهائي</b>${mdb(x.ans)}${x.note?`<div class="warn"><b>ملاحظة</b>${mdb(x.note)}</div>`:''}</div>
+ <div class="row"><button class="btn" data-a="next">الخطوة 1 ←</button><button class="btn ghost" data-a="all">اظهر الحل كامل</button><button class="btn ghost" data-a="hide" hidden>إخفاء الحل</button></div></div>`}
+function bindEx(root){$$('.exc',root).forEach(c=>{const lis=$$('.xsteps li',c),ans=$('.xans',c),nb=$('[data-a=next]',c),ab=$('[data-a=all]',c),hb=$('[data-a=hide]',c);let i=0;
+ const upd=()=>{lis.forEach((l,j)=>l.hidden=j>=i);ans.hidden=i<=lis.length;const done=i>lis.length;nb.hidden=done;ab.hidden=done;hb.hidden=i===0;nb.textContent=i<lis.length?`الخطوة ${i+1} ←`:'اظهر الجواب ✅';mount(c)};
+ nb.onclick=()=>{i++;upd();const el=i<=lis.length?lis[i-1]:ans;el.scrollIntoView({behavior:'smooth',block:'nearest'})};ab.onclick=()=>{i=lis.length+1;upd()};hb.onclick=()=>{i=0;upd()};upd()})}
+const ytBox=l=>`<div class="ytrow">${l.yt?`<a class="yt" href="${l.yt}" target="_blank" rel="noopener">▶ شوف المحاضرة على اليوتيوب</a>`:`<span class="yt off">⏳ فيديو هاي المحاضرة على اليوتيوب قريباً</span>`}<a href="${PLAYLIST}" target="_blank" rel="noopener" class="muted">قائمة التشغيل كاملة ↗</a></div>`;
+function lrow(l,i){return `<a class="lrow ${S.done[i]?'done':''}" href="#lec-${i+1}"><b class="num">${S.done[i]?'✓':i+1}</b><div><h3>${l.ar}</h3><span class="en">${l.t}</span></div><span class="st">${l.yt?'<span title="بيها فيديو يوتيوب">▶</span>':''}</span></a>`}
+function home(){const nx=L.findIndex((l,i)=>!S.done[i]);app.innerHTML=`<div class="narrow"><div class="hello"><img src="eagle-white.png" alt=""><div><h1>DSP <span>· Team Eagles</span></h1><p class="muted">معالجة الإشارات الرقمية: 7 محاضرات، وكل وحدة بيها شرح، وقوانين، وأمثلة محلولة خطوة بخطوة.</p></div></div>
+ ${nx>=0?`<a class="btn" href="#lec-${nx+1}">${nx?'كمّل من وين وكفت: ':'ابدأ: '}${L[nx].ar} ←</a>`:'<p class="fb ok">✓ خلّصت كل المحاضرات! روح للامتحان التجريبي.</p>'}
+ <div class="pan"><h3 style="margin-top:0">شلون تذاكر بالموقع؟</h3><ol class="howto"><li>افتح المحاضرة، واقرا <b>الشرح</b> و<b>القوانين</b>. وإذا تحب، شوف فيديو اليوتيوب.</li><li>حل <b>الأمثلة</b> خطوة بخطوة. حاول قبل ما تفتح كل خطوة.</li><li>روح لـ <b>تمرّن</b> وحل مسائل بأرقام جديدة.</li><li>بالأخير جرّب <b>الامتحان التجريبي</b> (10 دقائق).</li></ol></div>
+ <h2>المحاضرات</h2><div class="lrows">${L.map(lrow).join('')}</div>
+ ${collabCard}
+ <div class="g2" style="margin-top:22px"><a class="card" href="#steps"><h3>✍️ تمرّن</h3><span class="muted">مسائل خطوة بخطوة، ورسم الإشارات، والمختبر</span></a><a class="card" href="#exam"><h3>⏱ الامتحان</h3><span class="muted">امتحان تجريبي 10 دقائق، وأسئلة سريعة</span></a></div>${foot}</div>`}
+function lessons(){app.innerHTML=`<div class="narrow"><h1>المحاضرات</h1><p class="muted">كل محاضرة مقسومة: الشرح، والقوانين، والأمثلة خطوة بخطوة، والملخص.</p><div class="lrows">${L.map(lrow).join('')}</div><p><a href="${PLAYLIST}" target="_blank" rel="noopener">▶ قائمة تشغيل المحاضرات على اليوتيوب ↗</a></p>${foot}</div>`}
+const LT=[['idea','الشرح'],['laws','القوانين'],['ex','الأمثلة'],['sum','الملخص']];
+function lesson(i,tab){const l=L[i];if(!l)return lessons();tab=LT.some(t=>t[0]===tab)?tab:'idea';const ti=LT.findIndex(t=>t[0]===tab);
+ const cnt={laws:l.laws.length,ex:l.ex.length};let body='';
+ if(tab==='idea')body=`<article>${mdb(l.idea).replace(/<table/g,'<div class="scroll"><table').replace(/<\/table>/g,'</table></div>')}</article>`;
+ else if(tab==='laws')body=`<p class="muted">كل قانون: المعادلة، وشنو يعني كل رمز، ومتى تستخدمه، وخطوات تطبيقه.</p>${l.laws.map(lawCard).join('')}`;
+ else if(tab==='ex')body=`<p class="muted">أمثلة المحاضرة محلولة. افتح الخطوات وحدة وحدة، وحاول تتوقع الخطوة الجاية قبل ما تفتحها.</p>${l.ex.map(exCard).join('')}`;
+ else body=`<div class="mem"><b>🧠 احفظ هاي النقاط</b><ul class="sumlist">${l.sum.map(s=>`<li>${mdb(s)}</li>`).join('')}</ul></div>
+  <div class="lend"><p>${S.done[i]?'✓ علّمتها مخلّصة.':'خلصت المحاضرة؟ علّمها حتى تعرف وين وصلت.'}</p><button class="btn ${S.done[i]?'ghost':''}" id="mk">${S.done[i]?'إلغاء التعليم':'✓ خلصتها'}</button><a class="btn ghost" href="#steps">تمرّن</a><a class="btn pink" href="#exam">اختبر نفسك</a></div>`;
+ const nextT=LT[ti+1];
+ app.innerHTML=`<div class="narrow"><div class="lhead"><span class="n">${l.n}</span><h1>${l.ar}</h1><span class="en">${l.t}</span>${ytBox(l)}</div>
+ <nav class="seg" aria-label="أقسام المحاضرة">${LT.map(([k,n])=>`<a href="#lec-${i+1}/${k}" class="${k===tab?'on':''}">${n}${cnt[k]?` <small>${cnt[k]}</small>`:''}</a>`).join('')}</nav>
+ ${body}
+ <div class="pager">${nextT?`<a class="btn" href="#lec-${i+1}/${nextT[0]}">التالي: ${nextT[1]} ←</a>`:(i<L.length-1?`<a class="btn" href="#lec-${i+2}">المحاضرة الجاية: ${L[i+1].ar} ←</a>`:'')}${ti>0?`<a class="btn ghost" href="#lec-${i+1}/${LT[ti-1][0]}">→ ${LT[ti-1][1]}</a>`:''}</div>${foot}</div>`;
+ const mk=$('#mk');if(mk)mk.onclick=()=>{if(S.done[i])delete S.done[i];else S.done[i]=1;save();lesson(i,tab)};
+ mount(app);bindEx(app)}
+const pnav=cur=>`<nav class="seg" aria-label="التمارين">${[['steps','خطوة بخطوة'],['draw','ارسمها'],['lab','المختبر']].map(([k,n])=>`<a href="#${k}" class="${k===cur?'on':''}">${n}</a>`).join('')}</nav>`;
+
+function formulas(){let f=0;const draw=()=>{const list=F.filter(x=>!f||x[0]===f);
+ $('#fl').innerHTML=list.map(x=>`<div class="pan"><div class="row" style="margin:0;justify-content:space-between"><b class="en" style="color:var(--c1)">${x[1]}</b><span class="muted">${x[2]} · محاضرة ${x[0]}</span></div>${md('$$'+x[3]+'$$')}${x[4]?`<p class="muted" style="margin:0">متى أستخدمه؟ ${esc(x[4])}</p>`:''}</div>`).join('')};
+ app.innerHTML=`<div class="narrow"><h1>القوانين</h1><p class="muted">كل قوانين المادة بمكان واحد. استخدمها للمراجعة السريعة قبل الامتحان.</p><div class="chips" id="fc"><button class="chip on" data-v="0">الكل</button>${L.map((l,i)=>`<button class="chip" data-v="${i+1}">${i+1}. ${l.ar}</button>`).join('')}</div><div id="fl"></div>${foot}</div>`;
+ $$('#fc .chip').forEach(b=>b.onclick=()=>{f=+b.dataset.v;$$('#fc .chip').forEach(q=>q.classList.toggle('on',q===b));draw()});draw()}
+function lab(){const T=[['xform','تحويلات الإشارة'],['basic','الإشارات الأساسية'],['conv','Convolution متحرك'],['dft','حاسبة DFT'],['fft','فراشة FFT'],['sine','أخذ العينات']];let cur='conv';
+ app.innerHTML=`<div class="wrap"><h1>المختبر</h1><p class="muted">أدوات تفاعلية: غيّر الأرقام وشوف النتيجة تتحرك.</p><div class="chips" id="lc">${T.map(t=>`<button class="chip ${t[0]===cur?'on':''}" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div id="lw"></div>${foot}</div>`;
+ const go=()=>{const el=$('#lw');el.innerHTML='';const d=document.createElement('div');el.append(d);W[cur](d);if(cur==='conv'){const t=document.createElement('div');el.append(t);t.innerHTML='<h3>طريقة الجدول</h3>';W.table(t.appendChild(document.createElement('div')))}};
+ $$('#lc .chip').forEach(b=>b.onclick=()=>{cur=b.dataset.v;$$('#lc .chip').forEach(q=>q.classList.toggle('on',q===b));go()});go()}
+let stepType='conv';
+function steps(){app.innerHTML=`<div class="narrow"><h1>خطوة بخطوة</h1><p class="muted">كل مرة تطلع مسألة بأرقام جديدة. حل كل خطوة واضغط تحقق، وإذا وكفت استخدم 💡 تلميح.<br>الأعداد المركبة اكتبها مثل <span class="mono">1-2j</span>، والكسور مثل <span class="mono">1/4</span>، و π مثل <span class="mono">2pi</span>.</p>
+ <div class="chips" id="sc">${Object.entries(GEN).map(([k,g])=>`<button class="chip ${k===stepType?'on':''}" data-v="${k}">${g.n}</button>`).join('')}</div>
+ <div class="row"><button class="btn pink" id="nw">🎲 مسألة جديدة</button></div><div class="pan" id="sb"></div>${foot}</div>`;
+ const go=()=>{const g=GEN[stepType].f();stepper($('#sb'),g.title,g.steps,{after:g.after,fig:g.fig})};
+ $$('#sc .chip').forEach(b=>b.onclick=()=>{stepType=b.dataset.v;$$('#sc .chip').forEach(q=>q.classList.toggle('on',q===b));go()});$('#nw').onclick=go;go()}
+let drawMode='draw';
+function drawView(){app.innerHTML=`<div class="narrow"><h1>ارسمها</h1><div class="chips" id="dm"><button class="chip ${drawMode==='draw'?'on':''}" data-v="draw">✍️ ارسم التحويل بإيدك</button><button class="chip ${drawMode==='g2f'?'on':''}" data-v="g2f">📈 من الرسم إلى المعادلة</button></div><div id="db"></div>${foot}</div>`;
+ $$('#dm .chip').forEach(b=>b.onclick=()=>{drawMode=b.dataset.v;$$('#dm .chip').forEach(q=>q.classList.toggle('on',q===b));go()});
+ const go=()=>drawMode==='draw'?drawOne($('#db')):g2fOne($('#db'));go()}
+function drawOne(box){const t=drawTask(),ed={},R0=[-9,11];const ym=4;
+ box.innerHTML=`<div class="pan"><p>هاي الإشارة $x[n]$:</p><div class="plot" data-x></div><p class="prob">ارسم: ${tx('y[n]='+t.tex,0)}</p><p class="muted">اضغط على العمود (n) عند الارتفاع اللي تريده، أو اسحب. اضغط على المحور (الصفر) حتى تمسح العينة.</p><div class="plot" data-y></div>
+ <div class="row"><button class="btn" id="ck">تحقق</button><button class="btn ghost" id="sh">اظهر الحل</button><button class="btn ghost" id="cl">امسح</button><button class="btn pink" id="nx">🎲 سؤال جديد</button></div><div class="fb" id="fb"></div><div id="ex"></div></div>`;
+ box.querySelector('.pan').innerHTML=md(box.querySelector('.pan').innerHTML);
+ plot($('[data-x]',box),{nmin:R0[0],nmax:R0[1],ymin:-0.5,ymax:ym,h:170,sigs:[{f:t.x,c:C.c1,lab:1}],yl:'x[n]'});
+ const py=$('[data-y]',box),o={nmin:R0[0],nmax:R0[1],ymin:0,ymax:ym,h:220,edit:ed,sigs:[{f:n=>ed[n]||0,c:C.c2,lab:1}],yl:'y[n] = '+t.tex};plot(py,o);
+ $('#ck').onclick=()=>{const r=drawCheck(t.y,ed,R0[0],R0[1]);const ok=r.bad.length===0;$('#fb').className='fb '+(ok?'ok':'bad');$('#fb').innerHTML=ok?'<b>✓ رسمتها صح!</b>':`✗ ${r.bad.length} عينات غلط عند n = <span class="mono">${r.bad.join(', ')}</span>. صححها أو اضغط اظهر الحل.`;o.mark=r.bad.map(n=>({n,c:C.c2}));drawPlot(py);if(ok){S.solved++;save()}};
+ $('#sh').onclick=()=>{o.sigs=[{f:n=>ed[n]||0,c:C.c2,lab:0,op:.5,dx:-3},{f:t.y,c:C.c3,lab:1,dx:3,hz:1}];o.lock=true;o.mark=[];drawPlot(py);$('#ex').innerHTML=`<div class="leg"><span><i style="background:${C.c2}"></i>رسمتك</span><span><i style="background:${C.c3}"></i>الجواب الصحيح</span></div>`+md(drawExplain(t))};
+ $('#cl').onclick=()=>{for(const k in ed)delete ed[k];o.mark=[];drawPlot(py);$('#fb').innerHTML=''};$('#nx').onclick=()=>drawOne(box)}
+function g2fOne(box){const g=g2f();box.innerHTML=`<div class="pan"><p class="prob en" style="text-align:left"><b>Write the mathematical model (mathematical function) of the graphic below</b></p><div class="plot"></div><div class="opts">${g.opts.map((o,i)=>`<button class="opt" data-i="${i}">${tx(o,0)}</button>`).join('')}</div><div class="fb" id="fb"></div><div class="row"><button class="btn pink" id="nx">🎲 سؤال جديد</button></div></div>`;
+ plot($('.plot',box),g.o);
+ $$('.opt',box).forEach(b=>b.onclick=()=>{const ok=g.opts[+b.dataset.i]===g.tex;$$('.opt',box).forEach(x=>{x.disabled=true;if(g.opts[+x.dataset.i]===g.tex)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+  $('#fb').className='fb '+(ok?'ok':'bad');$('#fb').innerHTML=(ok?'<b>✓ صح</b>':'<b>✗ غلط</b>')+'<br>الجواب بالشكل اللي تكتبه بالامتحان:'+tx(g.tex,1);if(ok){S.solved++;save()}});
+ $('#nx').onclick=()=>g2fOne(box)}
+
+/* exam view */
+let exTimer=null;
+function exam(){clearInterval(exTimer);const wl=Q.filter(q=>S.wrong[q.id]);
+ app.innerHTML=`<div class="narrow"><h1>الامتحان</h1>
+ <div class="pan scr"><h2 style="margin:0">امتحان تجريبي · 10 دقائق · 10 درجات</h2><p class="muted">بنفس فكرة Quiz 1 اللي نزّلته الأستادة، بس أوسع: من الرسم للمعادلة (2)، ارسم تحويل (2)، Convolution (2)، خصائص نظام (2)، وسؤالين مفاهيم (1+1). الأسئلة جديدة كل مرة.</p><button class="btn" id="go">ابدأ ⏱</button>${S.best!=null?` <span class="muted">أعلى درجة إلك: <b class="mono">${S.best}/10</b></span>`:''}</div>
+ <div class="pan"><h3 style="margin-top:0">أسئلة سريعة</h3><p class="muted">10 أسئلة مفاهيم (اختيارات وصح أو خطأ) من كل المحاضرات، ويه شرح بعد كل جواب.</p><div class="chips" id="ql"><button class="chip on" data-v="0">كل المحاضرات</button>${L.map((l,i)=>`<button class="chip" data-v="${i+1}">${i+1}</button>`).join('')}</div><button class="btn ghost" id="qq">ابدأ الأسئلة السريعة</button></div>
+ <div class="pan"><h3 style="margin-top:0">أغلاطي (${wl.length})</h3>${wl.length?`<p class="muted">الأسئلة اللي غلطت بيها. من تجاوبها صح تطلع من القائمة.</p><button class="btn ghost" id="mw">راجعهن</button>`:'<p class="muted">ما عندك أغلاط محفوظة 👌</p>'}</div>${foot}</div>`;
+ let ql=0;$$('#ql .chip').forEach(b=>b.onclick=()=>{ql=+b.dataset.v;$$('#ql .chip').forEach(q=>q.classList.toggle('on',q===b))});
+ $('#go').onclick=mock;$('#qq').onclick=()=>quick(shuf(Q.filter(q=>!ql||q.l===ql)).slice(0,10),'أسئلة سريعة');const mw=$('#mw');if(mw)mw.onclick=()=>quick(shuf(wl),'مراجعة الأغلاط')}
+function quick(list,title){app.innerHTML=`<div class="narrow"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${title}</h2><button class="btn ghost" id="bk">رجوع</button></div><div id="qz"></div><div class="pan" id="sc" style="text-align:center"></div>${foot}</div>`;
+ let done=0,score=0;$('#bk').onclick=exam;
+ $('#qz').innerHTML=list.map((q,i)=>{const m=mcqHTML(q,i);q._ans=m.ans;return `<div class="pan"><div class="qtop"><span>سؤال ${i+1}</span><span>محاضرة ${q.l}</span></div>${m.html}<div class="fb" data-f="${i}"></div></div>`}).join('');
+ const upd=()=>{$('#sc').innerHTML=`<div class="big">${score}/${list.length}</div><p class="muted">${done<list.length?`جاوبت ${done} من ${list.length}`:'خلصت!'}</p>`};upd();
+ $$('#qz .opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,q=list[i],ok=b.dataset.v===q._ans;$$(`.opt[data-q="${i}"]`).forEach(x=>{x.disabled=true;if(x.dataset.v===q._ans)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+  if(ok){score++;delete S.wrong[q.id]}else S.wrong[q.id]=1;save();done++;const f=$(`[data-f="${i}"]`);f.className='fb '+(ok?'ok':'bad');f.innerHTML=(ok?'<b>✓ صح</b> ':'<b>✗ غلط</b> ')+md(q.e||'');upd()})}
+function mock(){const g=g2f(),d=drawTask(),sy=SYS[rnd(0,SYS.length-1)],cq=shuf(Q.filter(q=>q.t==='mcq')).slice(0,2);
+ const cx1=Array.from({length:rnd(2,3)},()=>rnd(1,3)),ch=Array.from({length:rnd(2,3)},()=>rnd(1,3)),ys=Array.from({length:cx1.length+ch.length-1},(_,i)=>convAt(cx1,0,ch,0,i).s);
+ const ed={},sysAns={},mq=cq.map((q,i)=>mcqHTML(q,'c'+i)),sel={};let left=600;
+ app.innerHTML=`<div class="narrow"><div class="timer"><span>امتحان تجريبي · 10 درجات</span><b id="tm">10:00</b><button class="btn" id="sub">سلّم</button></div>
+ <div class="pan"><div class="qtop"><b>Q1</b><span class="marks">2 marks</span></div><p class="q">Write the mathematical model of the graphic below.</p><div class="plot" data-g></div><div class="opts">${g.opts.map((o,i)=>`<button class="opt" data-q="g" data-v="${i}">${tx(o,0)}</button>`).join('')}</div><div class="fb" data-f="g"></div></div>
+ <div class="pan"><div class="qtop"><b>Q2</b><span class="marks">2 marks</span></div><p class="q">For the given $x[n]$, sketch ${tx('y[n]='+d.tex,0)}</p><div class="plot" data-x></div><div class="plot" data-y></div><div class="fb" data-f="d"></div></div>
+ <div class="pan"><div class="qtop"><b>Q3</b><span class="marks">2 marks</span></div><p class="q">Find ${tx('y[n]=x[n]*h[n]',0)} if ${tx(`x[n]=\\{\\underline{${cx1[0]}},${cx1.slice(1).join(',')}\\}`,0)} and ${tx(`h[n]=\\{\\underline{${ch[0]}},${ch.slice(1).join(',')}\\}`,0)}</p><p class="muted">اكتب قيم y[n] بالترتيب من n = 0، بينها فوارز:</p><input class="in" id="cv" style="width:260px" placeholder="مثلاً 9, 9, 11, 5, 2"><div class="fb" data-f="c"></div></div>
+ <div class="pan"><div class="qtop"><b>Q4</b><span class="marks">2 marks</span></div><p class="q">Determine whether the system is memoryless, causal, linear, time-invariant, stable: ${tx(sy.t,0)}</p>${PROPS.map(([k,n],i)=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px"><b class="en">${n}</b><div class="yn"><button class="chip" data-s="${i}" data-v="1">Yes</button><button class="chip" data-s="${i}" data-v="0">No</button></div></div>`).join('')}<div class="fb" data-f="s"></div></div>
+ ${mq.map((m,i)=>`<div class="pan"><div class="qtop"><b>Q${5+i}</b><span class="marks">1 mark</span></div>${m.html}<div class="fb" data-f="c${i}"></div></div>`).join('')}
+ <div class="row"><button class="btn" id="sub2">سلّم الورقة</button></div>${foot}</div>`;
+ $$('.q',app).forEach(e=>e.innerHTML=md(e.innerHTML));
+ plot($('[data-g]',app),g.o);plot($('[data-x]',app),{nmin:-9,nmax:11,ymin:-0.5,ymax:4,h:160,sigs:[{f:d.x,c:C.c1,lab:1}],yl:'x[n]'});
+ const yo={nmin:-9,nmax:11,ymin:0,ymax:4,h:200,edit:ed,sigs:[{f:n=>ed[n]||0,c:C.c2,lab:1}],yl:'y[n] (ارسم هنا)'};plot($('[data-y]',app),yo);
+ $$('.opt[data-q]',app).forEach(b=>b.onclick=()=>{sel[b.dataset.q]=b.dataset.v;$$(`.opt[data-q="${b.dataset.q}"]`,app).forEach(x=>x.classList.toggle('sel',x===b))});
+ $$('[data-s]',app).forEach(b=>b.onclick=()=>{sysAns[b.dataset.s]=+b.dataset.v;$$(`[data-s="${b.dataset.s}"]`,app).forEach(x=>x.classList.toggle('on',x===b))});
+ const tm=$('#tm');clearInterval(exTimer);exTimer=setInterval(()=>{if(!document.body.contains(tm)){clearInterval(exTimer);return}left--;tm.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;tm.classList.toggle('low',left<60);if(left<=0)grade()},1000);
+ let graded=false;
+ function grade(){if(graded)return;graded=true;clearInterval(exTimer);let tot=0;const fb=(k,ok,html)=>{const f=$(`[data-f="${k}"]`,app);f.className='fb '+(ok?'ok':'bad');f.innerHTML=html};
+  const q1=g.opts[+sel.g]===g.tex;tot+=q1?2:0;$$('.opt[data-q="g"]',app).forEach(x=>{x.disabled=true;if(g.opts[+x.dataset.v]===g.tex)x.classList.add('ok');else if(x.dataset.v===sel.g)x.classList.add('bad')});fb('g',q1,`${q1?'2/2':'0/2'}`+tx(g.tex,1));
+  const r=drawCheck(d.y,ed,-9,11),q2=r.tot?Math.round(4*r.ok/r.tot)/2:0;tot+=q2;yo.lock=true;yo.sigs=[{f:n=>ed[n]||0,c:C.c2,op:.5,dx:-3},{f:d.y,c:C.c3,lab:1,dx:3,hz:1}];drawPlot($('[data-y]',app));fb('d',q2===2,`${q2}/2 · `+md(drawExplain(d)));
+  const ul=plist($('#cv').value);let m=0;ys.forEach((v,i)=>{if(near(ul[i],v))m++});const q3=ul.length===ys.length&&m===ys.length?2:Math.round(4*m/ys.length)/2;tot+=q3;$('#cv').disabled=true;fb('c',q3===2,`${q3}/2 · الجواب: ${tx(`y[n]=\\{\\underline{${ys[0]}},${ys.slice(1).join(',')}\\}`,0)}<br><span class="muted">N = ${cx1.length}+${ch.length}−1 = ${ys.length}</span>`+tableLookup(cx1,ch,0,0));
+  let q4=0;PROPS.forEach((p,i)=>{if(sysAns[i]===sy.a[i])q4+=0.4});q4=Math.round(q4*10)/10;tot+=q4;$$('[data-s]',app).forEach(b=>{b.disabled=true;if(+b.dataset.v===sy.a[+b.dataset.s])b.style.borderColor='var(--ok)'});
+  fb('s',q4===2,`${q4}/2<br>`+PROPS.map(([k,n],i)=>`${sysAns[i]===sy.a[i]?'✓':'✗'} <b class="en">${n}</b>: ${sy.a[i]?'Yes':'No'} · ${md(sy.w[i])}`).join('<br>'));
+  cq.forEach((q,i)=>{const ok=sel['c'+i]===mq[i].ans;tot+=ok?1:0;if(ok)delete S.wrong[q.id];else S.wrong[q.id]=1;$$(`.opt[data-q="c${i}"]`,app).forEach(x=>{x.disabled=true;if(x.dataset.v===mq[i].ans)x.classList.add('ok');else if(x.dataset.v===sel['c'+i])x.classList.add('bad')});fb('c'+i,ok,(ok?'1/1 ':'0/1 ')+md(q.e||''))});
+  tot=Math.round(tot*10)/10;if(S.best==null||tot>S.best)S.best=tot;save();
+  $('.timer',app).innerHTML=`<span>النتيجة</span><b>${tot}/10</b><button class="btn" id="again">امتحان جديد</button>`;$('#again').onclick=mock;$('#sub2').closest('.row').remove();window.scrollTo({top:0,behavior:'smooth'})}
+ $('#sub').onclick=$('#sub2').onclick=grade}
+
+/* ---------- router ---------- */
+function route(){clearInterval(exTimer);const h=location.hash.slice(1)||'home',m=h.match(/^lec-(\d+)(?:\/(\w+))?$/),pr=['steps','draw','lab'].includes(h),v=m?'lessons':pr?'practice':h;
+ $$('#rail .ch').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);if(a.dataset.v===v)a.scrollIntoView({inline:'nearest',block:'nearest'})});
+ if(m)lesson(+m[1]-1,m[2]);else if(/^vid/.test(h))lessons();else ({home,lessons,formulas,lab,steps,draw:drawView,exam}[h]||home)();
+ if(pr)app.firstElementChild.insertAdjacentHTML('afterbegin',pnav(h));window.scrollTo(0,0)}
+addEventListener('hashchange',route);prog();route();
+}
+</script>
+</body>
+</html>
